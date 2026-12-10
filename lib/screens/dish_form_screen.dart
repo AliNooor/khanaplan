@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/dish.dart';
 import '../theme/app_theme.dart';
@@ -51,12 +51,12 @@ class _DishFormScreenState extends State<DishFormScreen> {
   String? _required(String? value) =>
       (value == null || value.trim().isEmpty) ? 'Dish name cannot be empty' : null;
 
-  FormFieldValidator<String> _moreThanZero(String field) => (value) {
-        final number = int.tryParse(value ?? '');
-        if (number == null) return 'Enter a number';
-        if (number <= 0) return '$field must be more than 0';
-        return null;
-      };
+  String? _moreThanZero(String? value) {
+    final number = int.tryParse(value ?? '');
+    if (number == null) return 'Enter a number';
+    if (number <= 0) return 'Must be more than 0';
+    return null;
+  }
 
   String? _protein0(String? value) {
     final number = int.tryParse(value ?? '');
@@ -114,7 +114,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
                     controller: _price,
                     hint: '60',
                     numeric: true,
-                    validator: _moreThanZero('Price'),
+                    validator: _moreThanZero,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -124,7 +124,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
                     controller: _calories,
                     hint: '520',
                     numeric: true,
-                    validator: _moreThanZero('Calories'),
+                    validator: _moreThanZero,
                   ),
                 ),
                 const SizedBox(width: 10),

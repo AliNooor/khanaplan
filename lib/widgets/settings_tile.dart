@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_theme.dart';
 
@@ -45,7 +45,9 @@ class SettingsTile extends StatelessWidget {
               Expanded(child: Text(title, style: AppText.body.copyWith(color: color))),
               if (value != null) ...[
                 const SizedBox(width: AppSpacing.sm),
-                Flexible(
+                // The title gets the space first; long values are cut with "...".
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 130),
                   child: Text(
                     value!,
                     maxLines: 1,

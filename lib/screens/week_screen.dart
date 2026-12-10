@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app_router.dart';
 import '../data/mock_data.dart';
@@ -30,8 +30,7 @@ class _WeekScreenState extends State<WeekScreen> {
   Future<void> _openMakePlan() async {
     final created = await Navigator.of(context).pushNamed(AppRoutes.makePlan);
     if (!mounted || created != true) return;
-    setState(() => _selectedDay = 0);
-    showAppSnack(context, 'New week planned: 21 meals inside your budget');
+    setState(() => _selectedDay = 0); // A new plan starts on Monday.
   }
 
   Future<void> _swapMeal(int mealIndex) async {
@@ -155,11 +154,11 @@ class _BudgetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
               _WhitePill(icon: LucideIcons.users, text: 'Family of ${MockData.familySize}'),
-              const Spacer(),
-              const _WhitePill(text: '21 meals'),
+              Spacer(),
+              _WhitePill(text: '21 meals'),
             ],
           ),
           const SizedBox(height: 12),
