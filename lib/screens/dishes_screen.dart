@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app_router.dart';
 import '../data/mock_data.dart';
@@ -195,7 +195,7 @@ class _DishesScreenState extends State<DishesScreen> {
                         final dish = dishes[i];
                         return DishTile(
                           dish: dish,
-                          subtitle: '${dish.mealType.label} · ${dish.calories} kcal · ${dish.protein} g protein',
+                          subtitle: '${dish.calories} kcal · ${dish.protein} g protein',
                           price: formatRs(dish.price),
                           onTap: () => Navigator.of(context).pushNamed(AppRoutes.dishDetail, arguments: dish),
                         );
