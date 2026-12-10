@@ -8,7 +8,7 @@ A phone app that plans a week of healthy Pakistani home meals inside your grocer
 
 ## Tech stack
 
-Flutter 3 (Material 3), Dart, `lucide_icons` (icons), `google_fonts` (Inter font).
+Flutter 3.50 (Material 3), Dart 3.14, `lucide_icons_flutter` (Lucide icons), `google_fonts` (Inter font).
 Planned for Assignment 3: SQLite (`sqflite`) and `flutter_local_notifications`.
 
 ## How to run
@@ -89,4 +89,8 @@ Every touch target is at least 48 x 48 dp. All of these values are in `lib/theme
 
 Work is done on feature branches and merged into `main`:
 `feature/theme-and-widgets`, `feature/week-and-plan-screens`, `feature/dish-screens`,
-`feature/shopping-and-settings`, `feature/navigation`.
+`feature/shopping-and-settings`, `feature/navigation`, `fix/build-and-ui-polish`.
+
+## Screenshots
+
+One per screen, in [docs/screenshots](docs/screenshots) (taken at 360 x 740 dp).
