@@ -9,7 +9,7 @@ class MockData {
   static const userName = 'Ali';
   static const familySize = 4;
   static const weeklyBudget = 7500;
-  static const weekLabel = '7 to 13 Dec';
+  static const weekLabel = '7–13 Dec';
   static const todayIndex = 3; // Thursday
   static const avoidFoods = ['Beef', 'Fish'];
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/mock_data.dart';
 import '../theme/app_theme.dart';
@@ -54,6 +54,8 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
 
   void _create() {
     if (!_formKey.currentState!.validate()) return;
+    // Shown before closing so the message stays on the Week screen.
+    showAppSnack(context, 'New week planned: 21 meals inside your budget');
     Navigator.of(context).pop(true);
   }
 

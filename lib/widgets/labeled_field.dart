@@ -42,7 +42,7 @@ class LabeledField extends StatelessWidget {
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
             hintText: hint,
-            errorMaxLines: 2,
+            errorMaxLines: 3,
             prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 20),
           ),
         ),
