@@ -3,207 +3,195 @@
 <head>
 <meta charset="utf-8">
 <title>KhanaPlan_Assignment2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 14mm 15mm 14mm 15mm; }
+  @page {
+    size: A4;
+    margin: 18mm 19mm 18mm 19mm;
+    @bottom-center { content: counter(page); font-family: Manrope, Arial, sans-serif; font-size: 9pt; color: #000; }
+  }
   * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: #2D2D2D; font-size: 10pt; line-height: 1.42; margin: 0; }
-  h1 { font-size: 21pt; margin: 0 0 1mm; }
-  h2 { font-size: 13.5pt; margin: 5mm 0 2mm; color: #2D2D2D; }
-  h2 .n { color: #065EE3; }
+  body { font-family: Manrope, Arial, sans-serif; color: #000; font-size: 10pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 17pt; font-weight: 700; margin: 0 0 3mm; }
+  h2 { font-size: 12pt; font-weight: 700; margin: 4mm 0 1.5mm; }
   p { margin: 0 0 2mm; }
-  .sub { color: #6B6A70; margin-bottom: 3mm; }
-  .meta { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 1mm 4mm; background: #F4F5F7; border-radius: 3mm; padding: 3mm 4mm; font-size: 9.5pt; }
-  .meta b { color: #6B6A70; font-weight: 600; }
-  a { color: #065EE3; text-decoration: none; }
-  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 1mm 0 2mm; }
-  th { text-align: left; background: #E6EFFC; color: #2D2D2D; font-weight: 600; }
-  th, td { padding: 1.4mm 2mm; border: 0.3mm solid #E3E4E8; vertical-align: top; }
-  ul { margin: 0 0 2mm; padding-left: 5mm; }
-  li { margin-bottom: 0.8mm; }
+  ul { margin: 0 0 2mm; padding-left: 6mm; }
+  li { margin-bottom: 0.6mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 1mm 0 3mm; }
+  th { text-align: left; background: #F2F2F2; font-weight: 700; }
+  th, td { padding: 1.3mm 2mm; border: 0.25mm solid #000; vertical-align: top; }
   .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
-  .flow { width: 100%; border: 0.3mm solid #E3E4E8; border-radius: 3mm; padding: 2mm; }
-  .caption { font-size: 8.5pt; color: #6B6A70; font-style: italic; margin-top: 1mm; }
-  .shots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm 3mm; }
-  .shot img { width: 100%; border-radius: 2.5mm; border: 0.3mm solid #D5D7DC; display: block; }
-  .shot .t { font-weight: 600; font-size: 8.5pt; margin-top: 1mm; }
-  .shot .d { font-size: 7.6pt; color: #6B6A70; line-height: 1.3; }
-  .ok { color: #065EE3; font-weight: 600; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
-  .swatch { display: inline-block; width: 3.2mm; height: 3.2mm; border-radius: 0.8mm; vertical-align: -0.4mm; margin-right: 1mm; border: 0.2mm solid #ccc; }
-  code { font-family: Consolas, monospace; font-size: 8.6pt; background: #F4F5F7; padding: 0 1mm; border-radius: 1mm; }
+  .head { text-align: center; margin-bottom: 5mm; }
+  .head .course { font-size: 10.5pt; margin-bottom: 1mm; }
+  .head .app { font-size: 22pt; font-weight: 700; margin: 3mm 0 1mm; }
+  .head .tag { font-size: 10pt; margin-bottom: 3mm; }
+  .head .line { font-size: 9.5pt; margin: 0.5mm 0; }
+  .fig { width: 100%; }
+  .caption { font-size: 9pt; font-style: italic; text-align: center; margin: 1mm 0 3mm; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 5mm; }
+  .shot img { width: 100%; border: 0.25mm solid #000; display: block; }
+  .shot .t { font-weight: 700; font-size: 9pt; margin-top: 1.2mm; }
+  .shot .d { font-size: 8.3pt; line-height: 1.35; }
+  .mono { font-family: "Liberation Mono", Consolas, monospace; font-size: 8.8pt; }
 </style>
 </head>
 <body>
 
 <!-- PAGE 1 -->
 <section class="page">
-  <h1>KhanaPlan: Assignment 2</h1>
-  <div class="sub">User interface and navigation. A phone app that plans a week of healthy Pakistani home meals inside your grocery budget.</div>
-  <div class="meta">
-    <b>Course</b><span>Mobile Application Development</span>
-    <b>Group</b><span>Solo</span>
-    <b>Member</b><span>Ali Noor Awan (B24S0790CS044)</span>
-    <b>Date</b><span>10 December 2026</span>
-    <b>Framework</b><span>Flutter 3.50 (Material 3), Dart 3.14</span>
-    <b>GitHub</b><span><a href="https://github.com/AliNooor/khanaplan">github.com/AliNooor/khanaplan</a></span>
+  <div class="head">
+    <div class="course">Mobile Application Development</div>
+    <div class="course">Assignment 2: User Interface and Navigation</div>
+    <div class="app">KhanaPlan</div>
+    <div class="tag">A phone app that plans a week of healthy Pakistani home meals inside your grocery budget.</div>
+    <div class="line"><b>Group:</b> Solo &nbsp;&nbsp; <b>Member:</b> Ali Noor Awan (B24S0790CS044) &nbsp;&nbsp; <b>Date:</b> 10 December 2026</div>
+    <div class="line"><b>GitHub:</b> https://github.com/AliNooor/khanaplan</div>
   </div>
 
-  <h2><span class="n">1.</span> What was built</h2>
-  <p>All <b>7 screens</b> from the Assignment 1 wireframes now work as a Flutter front end with the <b>same app idea, framework and navigation</b>. Every screen uses hard-coded sample data from <code>lib/data/mock_data.dart</code>: 22 desi dishes with rupee prices, a 21-meal plan for this week and a shopping list. Forms accept input and check it, but nothing is saved yet, because SQLite storage is planned for Assignment 3. The app has a list screen (My dishes), a form screen (Add / edit dish), and a detail screen (Dish detail), plus a second form (Make a plan).</p>
+  <h1>1. What I built</h1>
+  <p>In this assignment I turned my Assignment 1 design into a working front end in Flutter. All 7 screens from my wireframes are built, with the bottom tab bar and stack navigation from my flow diagram. The app idea, framework and platform are the same as in Assignment 1.</p>
+  <p>All data is dummy data from one file, <span class="mono">lib/data/mock_data.dart</span>. It has 22 desi dishes with prices in rupees, a 21-meal plan for this week and a shopping list. The forms accept input and check it, but nothing is saved yet, because SQLite comes in Assignment 3. There is a list screen (My dishes), a detail screen (Dish detail), and two form screens (Add / edit dish and Make a plan).</p>
 
-  <h2><span class="n">2.</span> Updated screen flow</h2>
-  <svg class="flow" viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+  <h1>2. Updated screen flow</h1>
+  <svg class="fig" viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, Arial" font-size="11" fill="#000">
     <defs>
-      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#065EE3"/></marker>
-      <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6A70"/></marker>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
     </defs>
-    <rect x="10" y="8" width="700" height="24" rx="12" fill="#E6EFFC"/>
-    <text x="360" y="24" text-anchor="middle" fill="#065EE3" font-weight="600">Bottom tab bar: tap a tab to switch (each tab keeps its state)</text>
-    <g stroke="#065EE3" stroke-width="1.5"><line x1="90" y1="32" x2="90" y2="70"/><line x1="270" y1="32" x2="270" y2="70"/><line x1="450" y1="32" x2="450" y2="70"/><line x1="630" y1="32" x2="630" y2="70"/></g>
-    <rect x="2" y="78" width="34" height="18" rx="9" fill="#2D2D2D"/><text x="19" y="91" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">START</text>
-    <line x1="36" y1="87" x2="40" y2="87" stroke="#2D2D2D" stroke-width="1.5"/>
-    <!-- top row -->
-    <rect x="40" y="70" width="100" height="54" rx="10" fill="#065EE3"/>
-    <text x="90" y="94" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">Week</text><text x="90" y="110" text-anchor="middle" fill="#fff" font-size="9">Tab 1 · start screen</text>
-    <rect x="210" y="70" width="120" height="54" rx="10" fill="#fff" stroke="#9BBFF3"/>
-    <text x="270" y="94" text-anchor="middle" font-weight="700" font-size="12">My dishes</text><text x="270" y="110" text-anchor="middle" fill="#6B6A70" font-size="9">Tab 2 · list</text>
-    <rect x="390" y="70" width="120" height="54" rx="10" fill="#fff" stroke="#9BBFF3"/>
-    <text x="450" y="94" text-anchor="middle" font-weight="700" font-size="12">Shopping list</text><text x="450" y="110" text-anchor="middle" fill="#6B6A70" font-size="9">Tab 3</text>
-    <rect x="570" y="70" width="120" height="54" rx="10" fill="#fff" stroke="#9BBFF3"/>
-    <text x="630" y="94" text-anchor="middle" font-weight="700" font-size="12">Settings</text><text x="630" y="110" text-anchor="middle" fill="#6B6A70" font-size="9">Tab 4</text>
-    <!-- bottom row -->
-    <rect x="30" y="226" width="120" height="54" rx="10" fill="#fff" stroke="#9BBFF3"/>
-    <text x="90" y="250" text-anchor="middle" font-weight="700" font-size="12">Make a plan</text><text x="90" y="266" text-anchor="middle" fill="#6B6A70" font-size="9">Pushed form</text>
-    <rect x="210" y="226" width="120" height="54" rx="10" fill="#fff" stroke="#9BBFF3"/>
-    <text x="270" y="250" text-anchor="middle" font-weight="700" font-size="12">Dish detail</text><text x="270" y="266" text-anchor="middle" fill="#6B6A70" font-size="9">Pushed detail</text>
-    <rect x="390" y="226" width="120" height="54" rx="10" fill="#fff" stroke="#9BBFF3"/>
-    <text x="450" y="250" text-anchor="middle" font-weight="700" font-size="12">Add / edit dish</text><text x="450" y="266" text-anchor="middle" fill="#6B6A70" font-size="9">Pushed form (shared)</text>
-    <rect x="570" y="226" width="120" height="54" rx="10" fill="#fff" stroke="#9BBFF3" stroke-dasharray="4 3"/>
-    <text x="630" y="250" text-anchor="middle" font-weight="700" font-size="12">Notification</text><text x="630" y="266" text-anchor="middle" fill="#6B6A70" font-size="9">Test banner in A2</text>
-    <!-- arrows -->
-    <line x1="70" y1="124" x2="70" y2="224" stroke="#065EE3" stroke-width="1.6" marker-end="url(#a)"/>
-    <text x="64" y="170" text-anchor="end" font-size="9.5"><tspan x="64">Make new</tspan><tspan x="64" dy="11">plan</tspan></text>
-    <line x1="112" y1="226" x2="112" y2="126" stroke="#6B6A70" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#g)"/>
-    <text x="118" y="170" font-size="9.5"><tspan x="118">Create my</tspan><tspan x="118" dy="11">week / back</tspan></text>
-    <line x1="252" y1="124" x2="252" y2="224" stroke="#065EE3" stroke-width="1.6" marker-end="url(#a)"/>
+    <rect x="10" y="8" width="700" height="24" fill="#F2F2F2" stroke="#000" stroke-width="0.8"/>
+    <text x="360" y="24" text-anchor="middle" font-weight="700">Bottom tab bar: tap a tab to switch</text>
+    <g stroke="#000" stroke-width="1.2"><line x1="90" y1="32" x2="90" y2="70"/><line x1="270" y1="32" x2="270" y2="70"/><line x1="450" y1="32" x2="450" y2="70"/><line x1="630" y1="32" x2="630" y2="70"/></g>
+    <text x="4" y="91" font-size="9" font-weight="700">START</text>
+    <line x1="34" y1="87" x2="38" y2="87" stroke="#000" stroke-width="1.2" marker-end="url(#a)"/>
+    <g fill="#fff" stroke="#000" stroke-width="1">
+      <rect x="40" y="70" width="100" height="54" stroke-width="2.2"/>
+      <rect x="210" y="70" width="120" height="54"/>
+      <rect x="390" y="70" width="120" height="54"/>
+      <rect x="570" y="70" width="120" height="54"/>
+      <rect x="30" y="226" width="120" height="54"/>
+      <rect x="210" y="226" width="120" height="54"/>
+      <rect x="390" y="226" width="120" height="54"/>
+      <rect x="570" y="226" width="120" height="54" stroke-dasharray="4 3"/>
+    </g>
+    <text x="90" y="94" text-anchor="middle" font-weight="700" font-size="12">Week</text><text x="90" y="110" text-anchor="middle" font-size="9">Tab 1, home screen</text>
+    <text x="270" y="94" text-anchor="middle" font-weight="700" font-size="12">My dishes</text><text x="270" y="110" text-anchor="middle" font-size="9">Tab 2, list</text>
+    <text x="450" y="94" text-anchor="middle" font-weight="700" font-size="12">Shopping list</text><text x="450" y="110" text-anchor="middle" font-size="9">Tab 3</text>
+    <text x="630" y="94" text-anchor="middle" font-weight="700" font-size="12">Settings</text><text x="630" y="110" text-anchor="middle" font-size="9">Tab 4</text>
+    <text x="90" y="250" text-anchor="middle" font-weight="700" font-size="12">Make a plan</text><text x="90" y="266" text-anchor="middle" font-size="9">Pushed screen</text>
+    <text x="270" y="250" text-anchor="middle" font-weight="700" font-size="12">Dish detail</text><text x="270" y="266" text-anchor="middle" font-size="9">Pushed screen</text>
+    <text x="450" y="250" text-anchor="middle" font-weight="700" font-size="12">Add / edit dish</text><text x="450" y="266" text-anchor="middle" font-size="9">Pushed form screen</text>
+    <text x="630" y="250" text-anchor="middle" font-weight="700" font-size="12">Notification</text><text x="630" y="266" text-anchor="middle" font-size="9">Test message in A2</text>
+    <g stroke="#000" fill="none">
+      <line x1="70" y1="124" x2="70" y2="224" stroke-width="1.4" marker-end="url(#a)"/>
+      <line x1="112" y1="226" x2="112" y2="126" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#a)"/>
+      <line x1="252" y1="124" x2="252" y2="224" stroke-width="1.4" marker-end="url(#a)"/>
+      <line x1="290" y1="226" x2="290" y2="126" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#a)"/>
+      <line x1="330" y1="112" x2="420" y2="224" stroke-width="1.4" marker-end="url(#a)"/>
+      <line x1="330" y1="244" x2="388" y2="244" stroke-width="1.4" marker-end="url(#a)"/>
+      <line x1="390" y1="266" x2="332" y2="266" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#a)"/>
+      <line x1="630" y1="124" x2="630" y2="224" stroke-width="1.2" stroke-dasharray="1.5 3"/>
+      <path d="M630,280 L630,306 L90,306 L90,282" stroke-width="1.4" marker-end="url(#a)"/>
+      <path d="M570,110 C520,150 200,150 150,240" stroke-width="1.1" marker-end="url(#a)"/>
+      <path d="M140,80 C300,40 450,40 570,80" stroke-width="1.1" marker-end="url(#a)"/>
+    </g>
+    <text x="64" y="170" text-anchor="end" font-size="9.5"><tspan x="64">tap Make</tspan><tspan x="64" dy="11">new plan</tspan></text>
+    <text x="118" y="170" font-size="9.5"><tspan x="118">tap Create</tspan><tspan x="118" dy="11">my week</tspan></text>
     <text x="246" y="175" text-anchor="end" font-size="9.5">tap a dish</text>
-    <line x1="290" y1="226" x2="290" y2="126" stroke="#6B6A70" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#g)"/>
-    <text x="296" y="170" font-size="9.5"><tspan x="296">back /</tspan><tspan x="296" dy="11">delete</tspan></text>
-    <line x1="330" y1="112" x2="420" y2="224" stroke="#065EE3" stroke-width="1.6" marker-end="url(#a)"/>
-    <text x="388" y="160" font-size="9.5">+ button</text>
-    <line x1="330" y1="244" x2="388" y2="244" stroke="#065EE3" stroke-width="1.6" marker-end="url(#a)"/>
-    <text x="359" y="239" text-anchor="middle" font-size="9">pencil</text>
-    <line x1="390" y1="266" x2="332" y2="266" stroke="#6B6A70" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#g)"/>
-    <text x="361" y="278" text-anchor="middle" font-size="9">Save / X</text>
-    <line x1="630" y1="124" x2="630" y2="224" stroke="#6B6A70" stroke-width="1.4" stroke-dasharray="1.5 3"/>
-    <text x="636" y="170" font-size="9.5"><tspan x="636">schedules</tspan><tspan x="636" dy="11">reminder</tspan></text>
-    <path d="M630,280 L630,306 L90,306 L90,282" fill="none" stroke="#065EE3" stroke-width="1.6" marker-end="url(#a)"/>
-    <text x="360" y="320" text-anchor="middle" font-size="9.5">tap the reminder (Open) → Make a plan</text>
-    <path d="M570,110 C520,150 200,150 150,240" fill="none" stroke="#065EE3" stroke-width="1.2" stroke-dasharray="0" opacity="0.55" marker-end="url(#a)"/>
-    <text x="520" y="160" font-size="9" fill="#065EE3">home detail rows (new)</text>
-    <path d="M140,80 C300,40 450,40 570,80" fill="none" stroke="#065EE3" stroke-width="1.2" opacity="0.55" marker-end="url(#a)"/>
-    <text x="355" y="58" text-anchor="middle" font-size="9" fill="#065EE3">bell (new)</text>
+    <text x="296" y="170" font-size="9.5"><tspan x="296">tap Back or</tspan><tspan x="296" dy="11">Delete</tspan></text>
+    <text x="388" y="160" font-size="9.5">tap + button</text>
+    <text x="359" y="239" text-anchor="middle" font-size="9">tap Edit</text>
+    <text x="361" y="278" text-anchor="middle" font-size="9">Save or X</text>
+    <text x="636" y="170" font-size="9.5"><tspan x="636">sets day and</tspan><tspan x="636" dy="11">time</tspan></text>
+    <text x="360" y="320" text-anchor="middle" font-size="9.5">tap the reminder (opens app)</text>
+    <text x="512" y="160" font-size="9">tap a home detail row</text>
+    <text x="355" y="58" text-anchor="middle" font-size="9">tap the bell</text>
   </svg>
-  <div class="caption">Figure 1. Screen flow as built. Solid = opens a screen (push), dashed = goes back (pop), dotted = schedules a reminder. Light arrows are new since Assignment 1.</div>
+  <div class="caption">Figure 1. Screen flow as built. Solid arrow = opens a new screen, dashed = goes back, dotted = schedules a reminder.</div>
 
-  <p style="margin-top:2.5mm"><b>Changes from the Assignment 1 wireframes, with reasons:</b></p>
+  <p><b>What changed since Assignment 1, and why</b></p>
   <ul>
-    <li><b>Dish detail opens full screen without the tab bar.</b> In A1 it showed the tab bar. Now all 3 pushed screens behave the same way, with one back button in the top left, and Android back always returns to the list.</li>
-    <li><b>Bell on Week goes to the Settings tab,</b> and <b>Settings home-detail rows open Make a plan.</b> The A1 notes asked for both, but the flow diagram did not draw them.</li>
-    <li><b>Notification:</b> the real phone notification is an A3 feature (FR-08). In A2, <i>Send test notification</i> shows an in-app banner whose <i>Open</i> button follows the same path to Make a plan.</li>
-    <li><b>Small text changes</b> so nothing is cut off on a 360 dp phone: the week title reads "7–13 Dec", and dish rows show kcal and protein only, because the icon already shows the meal type.</li>
+    <li><b>Dish detail has no tab bar now.</b> In my wireframe it had one. I removed it so all 3 pushed screens work the same way: one back button in the top left, and the phone's back button always goes back to the list.</li>
+    <li><b>Two new arrows:</b> the bell on Week opens Settings, and the home detail rows in Settings open Make a plan. My A1 notes said these buttons do this, but I forgot to draw them in the flow.</li>
+    <li><b>Notification:</b> the real weekly notification is FR-08, planned for A3. For now, <i>Send test notification</i> shows a message inside the app, and its <i>Open</i> button goes to Make a plan, the same as tapping the real one will.</li>
+    <li><b>Shorter text</b> so nothing is cut off on a small 360 dp phone. For example, the week title is now "7–13 Dec".</li>
   </ul>
 </section>
 
 <!-- PAGE 2 -->
 <section class="page">
-  <h2 style="margin-top:0"><span class="n">3.</span> Screens (one screenshot each, 360 × 740 dp)</h2>
+  <h1>3. Screenshots</h1>
+  <p>One screenshot per screen, taken at 360 x 740 dp, plus the empty state of My dishes.</p>
   <div class="shots">
-    <div class="shot"><img src="../screenshots/1_week.jpg"><div class="t">1. Week (start)</div><div class="d">Budget card, day chips, today's 3 meals with swap, Make new plan.</div></div>
-    <div class="shot"><img src="../screenshots/2_make_plan.jpg"><div class="t">2. Make a plan (form)</div><div class="d">Budget check (min Rs 1,000), family stepper, goal, foods to avoid.</div></div>
-    <div class="shot"><img src="../screenshots/3_my_dishes.jpg"><div class="t">3. My dishes (list)</div><div class="d">Search, meal-type filter chips with counts, sort sheet, + button.</div></div>
-    <div class="shot"><img src="../screenshots/4_dish_detail.jpg"><div class="t">4. Dish detail</div><div class="d">Price, kcal, protein, ingredients, where it is in this week's plan.</div></div>
-    <div class="shot"><img src="../screenshots/5_add_dish_errors.jpg"><div class="t">5. Add / edit dish</div><div class="d">One form for both. Shown with its form-error state.</div></div>
-    <div class="shot"><img src="../screenshots/6_shopping_list.jpg"><div class="t">6. Shopping list</div><div class="d">Week total, progress bar, items grouped with tick boxes.</div></div>
-    <div class="shot"><img src="../screenshots/7_settings.jpg"><div class="t">7. Settings</div><div class="d">Home details, weekly reminder (day, time, test), data tools.</div></div>
-    <div class="shot"><img src="../screenshots/extra_swap_sheet.jpg"><div class="t">Swap meal sheet</div><div class="d">Bottom sheet on Week, shows the price change per swap.</div></div>
-    <div class="shot"><img src="../screenshots/extra_empty_search.jpg"><div class="t">Empty state</div><div class="d">My dishes when a search finds nothing, with Clear search.</div></div>
-    <div class="shot" style="align-self:center"><div class="d" style="font-size:8.3pt; color:#2D2D2D; line-height:1.45">
-      <b>Also built:</b><br>• Delete confirm dialog<br>• Reset / delete-all confirm<br>• Add ingredient / food dialog<br>• Sort and reminder-day sheets<br>• Time picker<br>• Messages after save, delete and swap
-    </div></div>
+    <div class="shot"><img src="../screenshots/1_week.jpg"><div class="t">1. Week (home)</div><div class="d">Start screen. Budget card, day chips, the day's 3 meals with a swap button.</div></div>
+    <div class="shot"><img src="../screenshots/2_make_plan.jpg"><div class="t">2. Make a plan</div><div class="d">Budget, family size, goal and foods to avoid. Budget must be at least Rs 1,000.</div></div>
+    <div class="shot"><img src="../screenshots/3_my_dishes.jpg"><div class="t">3. My dishes (list)</div><div class="d">Search, filter chips by meal type, sort by price or protein, + button.</div></div>
+    <div class="shot"><img src="../screenshots/4_dish_detail.jpg"><div class="t">4. Dish detail</div><div class="d">Price, calories, protein, ingredients and where the dish is in this week's plan.</div></div>
+    <div class="shot"><img src="../screenshots/5_add_dish_errors.jpg"><div class="t">5. Add / edit dish</div><div class="d">One form for add and edit. Shown here with red error messages.</div></div>
+    <div class="shot"><img src="../screenshots/6_shopping_list.jpg"><div class="t">6. Shopping list</div><div class="d">Total cost, how many items are bought, tick boxes by group.</div></div>
+    <div class="shot"><img src="../screenshots/7_settings.jpg"><div class="t">7. Settings</div><div class="d">Home details, the weekly reminder and data tools.</div></div>
+    <div class="shot"><img src="../screenshots/extra_empty_search.jpg"><div class="t">Empty state</div><div class="d">My dishes when a search finds nothing.</div></div>
   </div>
 </section>
 
 <!-- PAGE 3 -->
 <section class="page">
-  <h2 style="margin-top:0"><span class="n">4.</span> Navigation (every arrow works)</h2>
+  <h1>4. Navigation</h1>
+  <p>The app starts on the Week screen. The 4 main screens are on a bottom tab bar, and each tab keeps its state when I switch away and back. Make a plan, Dish detail and Add / edit dish open on top with stack navigation, and they all have the same back (or close) button in the top left. On a tab other than Week, the Android back button goes to Week first instead of closing the app. All routes are in one file, <span class="mono">lib/app_router.dart</span>.</p>
   <table>
-    <tr><th style="width:34%">From → to</th><th style="width:22%">Trigger</th><th>How it is built</th></tr>
-    <tr><td>Any tab ↔ any tab</td><td>Bottom tab bar</td><td><code>NavigationBar</code> + <code>IndexedStack</code> in <code>HomeShell</code>, so each tab keeps its scroll and search.</td></tr>
-    <tr><td>Week → Make a plan → Week</td><td>Make new plan / Create my week</td><td>Named route <code>/make-plan</code>. It returns <code>true</code>, and Week jumps to Monday.</td></tr>
-    <tr><td>My dishes → Dish detail → back</td><td>Tap a dish / back, delete</td><td>Route <code>/dish</code> with the <code>Dish</code> as argument. Delete asks first, then pops.</td></tr>
-    <tr><td>My dishes or Dish detail → Add / edit dish</td><td>+ button / pencil</td><td>Route <code>/dish/form</code>. No argument means Add, and a <code>Dish</code> argument means Edit with the fields filled in.</td></tr>
-    <tr><td>Settings → notification → Make a plan</td><td>Send test notification → Open</td><td>Test banner (<code>SnackBar</code> action) pushes <code>/make-plan</code>.</td></tr>
-    <tr><td>Week → Settings, Settings → Make a plan</td><td>Bell / home rows</td><td>Bell calls back to <code>HomeShell</code> to switch tab, and the rows push <code>/make-plan</code>.</td></tr>
+    <tr><th style="width:36%">From and to</th><th style="width:24%">How</th><th>Notes</th></tr>
+    <tr><td>Any tab to any tab</td><td>Bottom tab bar</td><td>NavigationBar with an IndexedStack</td></tr>
+    <tr><td>Week to Make a plan, and back</td><td>Make new plan / Create my week</td><td>Create my week checks the budget, then goes back to Week</td></tr>
+    <tr><td>My dishes to Dish detail, and back</td><td>Tap a dish / Back or Delete</td><td>Delete asks "Delete this dish?" first</td></tr>
+    <tr><td>My dishes or Dish detail to Add / edit dish</td><td>+ button / Edit</td><td>Same form. Edit opens it with the fields filled in</td></tr>
+    <tr><td>Settings to Make a plan</td><td>Test notification, then Open</td><td>Stands in for the real notification until A3</td></tr>
+    <tr><td>Week to Settings</td><td>Bell</td><td>Switches to the Settings tab</td></tr>
   </table>
-  <p><b>Back behaviour:</b> the start screen is Week (<code>initialRoute: '/'</code>). Every pushed screen has the same round back or close button. Android back pops pushed screens, and on any other tab <code>PopScope</code> returns to Week first instead of closing the app. All routes are in one file, <code>lib/app_router.dart</code>.</p>
+  <p>Swapping a meal opens a small bottom sheet on the Week screen, not a new screen, as planned in A1.</p>
 
-  <h2><span class="n">5.</span> Reusable components (<code>lib/widgets/</code>)</h2>
+  <h1>5. Reusable components</h1>
+  <p>I made 11 shared widgets in <span class="mono">lib/widgets/</span>. The main ones are below.</p>
   <table>
-    <tr><th style="width:24%">Component</th><th>What it is</th><th style="width:36%">Used on</th></tr>
-    <tr><td><code>AppCard</code></td><td>White card, 20 dp corners, no shadow</td><td>All 7 screens</td></tr>
-    <tr><td><code>PillButton</code></td><td>Main 54 dp pill button (primary, outline, danger)</td><td>Week, Make a plan, Add dish, Settings, empty state</td></tr>
-    <tr><td><code>CircleIconButton</code></td><td>48 dp round icon button with tooltip</td><td>Week, Make a plan, Dish detail, top bar</td></tr>
-    <tr><td><code>AppChip</code></td><td>Pill chip with a count; selected chip is Ink</td><td>My dishes, Make a plan, Add dish, Dish detail</td></tr>
-    <tr><td><code>DishTile</code></td><td>Dish row: meal icon, name, info, price</td><td>Week, My dishes, swap sheet</td></tr>
-    <tr><td><code>LabeledField</code></td><td>Text field with label and red error</td><td>Make a plan, Add / edit dish</td></tr>
-    <tr><td><code>KpTopBar</code></td><td>Top bar for pushed screens</td><td>Make a plan, Dish detail, Add / edit dish</td></tr>
-    <tr><td><code>SegmentedPills</code></td><td>Pick one of a few options</td><td>Make a plan (goal), Add dish (meal type)</td></tr>
-    <tr><td><code>StatTile</code></td><td>Big number with a label</td><td>Dish detail, Shopping list</td></tr>
-    <tr><td><code>EmptyState</code></td><td>Icon, title, message and action</td><td>My dishes, Shopping list</td></tr>
-    <tr><td><code>SettingsTile</code>, <code>SectionLabel</code>, dialogs</td><td>Settings row, small heading, confirm and input dialogs</td><td>Settings, both forms, Dish detail</td></tr>
+    <tr><th style="width:24%">Component</th><th>What it does</th><th style="width:36%">Used on</th></tr>
+    <tr><td>AppCard</td><td>White card with 20 dp round corners</td><td>All 7 screens</td></tr>
+    <tr><td>PillButton</td><td>Main button, full pill, 54 dp tall</td><td>Week, Make a plan, Add dish, Settings</td></tr>
+    <tr><td>CircleIconButton</td><td>Round 48 dp icon button (back, edit, delete, bell, swap)</td><td>Week, Make a plan, Dish detail, all pushed screens</td></tr>
+    <tr><td>AppChip</td><td>Pill chip with a count. The selected one is ink with white text</td><td>My dishes, Make a plan, Add dish, Dish detail</td></tr>
+    <tr><td>DishTile</td><td>One dish in a card: icon, name, info and price</td><td>Week, My dishes, swap sheet</td></tr>
+    <tr><td>LabeledField</td><td>Text field with a label and a red error message</td><td>Make a plan, Add / edit dish</td></tr>
+    <tr><td>KpTopBar</td><td>Top bar with the back button</td><td>Make a plan, Dish detail, Add / edit dish</td></tr>
+    <tr><td>SegmentedPills</td><td>Pick one option (goal, meal type)</td><td>Make a plan, Add / edit dish</td></tr>
+    <tr><td>StatTile</td><td>Big number with a small label</td><td>Dish detail, Shopping list</td></tr>
+    <tr><td>EmptyState</td><td>Message when a list has nothing to show</td><td>My dishes, Shopping list</td></tr>
+    <tr><td>SettingsTile, dialogs</td><td>Settings row, and the confirm and add dialogs</td><td>Settings, Dish detail, both forms</td></tr>
   </table>
-  <p><b>Code structure:</b> <code>theme/</code> (style guide), <code>models/</code> (Dish, DayPlan, ShoppingItem), <code>data/</code> (mock data), <code>screens/</code> (7 screens and the tab shell), <code>widgets/</code> (shared parts), <code>utils/</code> (rupee format), and <code>test/</code> (4 unit tests, all passing). There are about 2,600 lines of Dart.</p>
+  <p><b>Folder structure:</b> lib/theme (style guide), lib/models, lib/data (dummy data), lib/screens, lib/widgets, lib/utils, and test/ with 4 unit tests for the dummy data.</p>
 </section>
 
 <!-- PAGE 4 -->
 <section class="page">
-  <h2 style="margin-top:0"><span class="n">6.</span> Style guide applied and UI quality</h2>
-  <div class="two">
-    <ul>
-      <li><b>One theme file:</b> <code>lib/theme/app_theme.dart</code> holds every color, text style, spacing and size. Screens use names like <code>AppColors.primary</code> and <code>AppSpacing.screen</code>, never raw values.</li>
-      <li><b>Colors:</b> <span class="swatch" style="background:#065EE3"></span>#065EE3 <span class="swatch" style="background:#9BBFF3"></span>#9BBFF3 <span class="swatch" style="background:#2D2D2D"></span>#2D2D2D <span class="swatch" style="background:#F4F5F7"></span>#F4F5F7. Red <span class="swatch" style="background:#E5484D"></span>#E5484D is only used for delete and errors.</li>
-      <li><b>Font:</b> Inter at 26 / 20 / 16 / 15 / 13 sp, with tabular figures for prices. <b>Icons:</b> Lucide, outlined, 24 dp.</li>
-    </ul>
-    <ul>
-      <li><b>Touch targets:</b> buttons, chips, rows and tick boxes are all at least 48 × 48 dp (<code>AppSizes.touch</code>).</li>
-      <li><b>Small and large screens:</b> tested at 360 × 740 and 768 × 1024. Long names end with "…", lists scroll, and on tablets the content stays 600 dp wide.</li>
-      <li><b>States:</b> an empty state for a search with no results (and for an empty list), red form errors for an empty name or a number of 0 or less, a budget below Rs 1,000, or no ingredients, and confirm dialogs before delete.</li>
-    </ul>
-  </div>
+  <h1>6. Style guide and UI quality</h1>
+  <ul>
+    <li><b>Central theme file:</b> all colors, text styles, spacing and sizes are in <span class="mono">lib/theme/app_theme.dart</span>. Screens use names like AppColors.primary instead of typing values again.</li>
+    <li><b>Same as my A1 style guide:</b> primary blue #065EE3, accent #9BBFF3, ink #2D2D2D, background #F4F5F7, and red #E5484D only for delete and errors. The font is Inter (26, 20, 16, 15 and 13 sp) and the icons are Lucide at 24 dp. Spacing is on an 8 dp grid with 18 dp screen margins.</li>
+    <li><b>Touch targets:</b> every button, chip, row and tick box is at least 48 x 48 dp.</li>
+    <li><b>Small and large screens:</b> I tested at 360 x 740 and 768 x 1024. Long names end with "...", lists scroll, and on a tablet the content stays at a readable width. Nothing overflows.</li>
+    <li><b>Empty and error states:</b> a "No dishes found" message when a search finds nothing, red messages under wrong form fields (empty name, a number of 0, a budget under Rs 1,000, no ingredients), and a confirm dialog before anything is deleted.</li>
+  </ul>
 
-  <h2><span class="n">7.</span> Version control</h2>
-  <p>Work was done in small commits on <b>6 feature branches</b>, each merged into <code>main</code> with a merge commit: <code>feature/theme-and-widgets</code>, <code>feature/week-and-plan-screens</code>, <code>feature/dish-screens</code>, <code>feature/shopping-and-settings</code>, <code>feature/navigation</code> and <code>fix/build-and-ui-polish</code>. That makes <b>21 work commits and 6 merges</b>. All branches are pushed to GitHub. The README has run instructions, the list of screens and the list of components.</p>
+  <h1>7. Version control</h1>
+  <p>I worked on one branch per feature and merged each into main: feature/theme-and-widgets, feature/week-and-plan-screens, feature/dish-screens, feature/shopping-and-settings, feature/navigation, fix/build-and-ui-polish and docs/assignment2-report. In total there are 22 small commits and 7 merges, and all branches are on GitHub. The README has the run instructions, the list of screens and the list of components.</p>
 
-  <h2><span class="n">8.</span> Contribution table</h2>
+  <h1>8. Contribution table</h1>
   <table>
-    <tr><th style="width:20%">Member</th><th style="width:16%">ID</th><th>Tasks done in Assignment 2</th><th style="width:9%">Share</th></tr>
-    <tr><td>Ali Noor Awan</td><td>B24S0790CS044</td><td>Theme file from the style guide, 11 shared widgets, mock data and models, all 7 screens, bottom tab and stack navigation, form checks and empty states, testing at phone and tablet size, screenshots, README, report and screen recording</td><td>100%</td></tr>
+    <tr><th style="width:19%">Member</th><th style="width:18%">ID</th><th>Tasks done in Assignment 2</th><th style="width:9%">Share</th></tr>
+    <tr><td>Ali Noor Awan</td><td>B24S0790CS044</td><td>Theme file, shared widgets, dummy data, all 7 screens, tab and stack navigation, form errors and empty states, testing on small and large screens, screenshots, README, report, screen recording</td><td>100%</td></tr>
   </table>
 
-  <h2><span class="n">9.</span> Tools used</h2>
-  <table>
-    <tr><th style="width:26%">Tool</th><th>Used for</th></tr>
-    <tr><td>Flutter 3.50, Dart 3.14</td><td>App framework and language (Material 3 widgets)</td></tr>
-    <tr><td><code>lucide_icons_flutter</code>, <code>google_fonts</code></td><td>Lucide icons and the Inter font from the style guide</td></tr>
-    <tr><td>Chrome / Flutter web</td><td>Running the app at phone size (360 × 740) and tablet size to test layouts and take screenshots</td></tr>
-    <tr><td>Git and GitHub, GitHub CLI</td><td>Feature branches, commits, merges and pushing</td></tr>
-    <tr><td><b>AI tool:</b> Claude Code (Anthropic)</td><td>Helped write the Flutter screens and widgets from my Assignment 1 wireframes and style guide, test each screen in the browser, fix layout problems, and draft this report. I reviewed and ran every screen, and all design decisions are mine.</td></tr>
-  </table>
-
-  <h2><span class="n">10.</span> Next: Assignment 3</h2>
-  <p>Replace <code>mock_data.dart</code> with SQLite (<code>sqflite</code>) so dishes are really added, edited and deleted (FR-01 to FR-04). Make search, filter and sort query the database (FR-05). Build the 21-meal planner under the budget (FR-06, FR-07), and add the weekly local notification (FR-08). The screens and widgets from this assignment stay the same.</p>
+  <h1>9. Tools used</h1>
+  <p><b>Tools:</b> Flutter 3.50 and Dart 3.14, the lucide_icons_flutter and google_fonts packages, Chrome for running the app at phone and tablet size, and Git, GitHub and GitHub CLI.</p>
+  <p><b>AI tool:</b> Claude Code (Anthropic) helped write the Flutter code from my wireframes and style guide, check the screens in the browser and fix layout problems, and draft this report. I checked and ran every screen, and all design decisions are mine.</p>
 </section>
 
 </body>
