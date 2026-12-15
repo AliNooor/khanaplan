@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../models/dish.dart';
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/validators.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_chip.dart';
 import '../widgets/dialogs.dart';
@@ -13,7 +16,7 @@ import '../widgets/section_label.dart';
 import '../widgets/segmented_pills.dart';
 
 /// Pushed form screen, shared by Add dish and Edit dish.
-/// Checks the input before "saving" (nothing is stored until Assignment 3).
+/// Checks the input, then saves the dish in SQLite.
 class DishFormScreen extends StatefulWidget {
   const DishFormScreen({super.key, this.dish});
 
@@ -32,10 +35,9 @@ class _DishFormScreenState extends State<DishFormScreen> {
   late final _protein = TextEditingController(text: widget.dish == null ? '' : '${widget.dish!.protein}');
   late int _mealType = (widget.dish?.mealType ?? MealType.lunch).index;
   late bool _vegetarian = widget.dish?.vegetarian ?? true;
-  late final List<String> _ingredients = [
-    for (final i in widget.dish?.ingredients ?? const <Ingredient>[]) '${i.name} ${i.amount}',
-  ];
+  late final List<Ingredient> _ingredients = [...?widget.dish?.ingredients];
   bool _submitted = false;
+  bool _saving = false;
 
   bool get _isEdit => widget.dish != null;
 
@@ -48,35 +50,57 @@ class _DishFormScreenState extends State<DishFormScreen> {
     super.dispose();
   }
 
-  String? _required(String? value) =>
-      (value == null || value.trim().isEmpty) ? 'Dish name cannot be empty' : null;
-
-  String? _moreThanZero(String? value) {
-    final number = int.tryParse(value ?? '');
-    if (number == null) return 'Enter a number';
-    if (number <= 0) return 'Must be more than 0';
-    return null;
-  }
-
-  String? _protein0(String? value) {
-    final number = int.tryParse(value ?? '');
-    if (number == null) return 'Enter a number';
-    return null;
-  }
-
   Future<void> _addIngredient() async {
     final item = await showTextInputDialog(context, title: 'Add ingredient', hint: 'For example: Onion 1');
-    if (item != null) setState(() => _ingredients.add(item));
+    if (item == null || !mounted) return;
+    final added = Ingredient.parse(item);
+    if (!RegExp(r'\p{L}', unicode: true).hasMatch(added.name)) {
+      showAppSnack(context, 'Write the name first, for example: Onion 1');
+      return;
+    }
+    if (_ingredients.any((i) => i.name.toLowerCase() == added.name.toLowerCase())) {
+      showAppSnack(context, '${added.name} is already in the list');
+      return;
+    }
+    setState(() => _ingredients.add(added));
   }
 
-  void _save() {
+  /// "Chana daal + roti" is saved as name "Chana daal" and side "roti".
+  Dish _readForm() {
+    final text = _name.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final plus = text.indexOf(' + ');
+    return Dish(
+      id: widget.dish?.id,
+      name: plus < 0 ? text : text.substring(0, plus),
+      side: plus < 0 ? null : text.substring(plus + 3),
+      mealType: MealType.values[_mealType],
+      price: int.parse(_price.text),
+      calories: int.parse(_calories.text),
+      protein: int.parse(_protein.text),
+      vegetarian: _vegetarian,
+      ingredients: _ingredients,
+    );
+  }
+
+  Future<void> _save() async {
     setState(() => _submitted = true);
     final valid = _formKey.currentState!.validate();
     if (!valid || _ingredients.isEmpty) {
       showAppSnack(context, 'Please fix the fields in red');
       return;
     }
-    showAppSnack(context, '${_name.text.trim()} saved (demo: data is saved in Assignment 3)');
+    final state = context.read<AppState>();
+    final dish = _readForm();
+    if (state.isDuplicate(dish)) {
+      showAppSnack(context, 'You already have ${dish.fullName} for ${dish.mealType.label.toLowerCase()}');
+      return;
+    }
+    setState(() => _saving = true);
+    final saved = await tryAction(context, () => state.saveDish(dish));
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!saved) return;
+    showAppSnack(context, '${dish.name} saved');
     Navigator.of(context).pop();
   }
 
@@ -96,7 +120,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
               label: 'Dish name',
               controller: _name,
               hint: 'Chana daal + roti',
-              validator: _required,
+              validator: Validators.dishName,
             ),
             const SectionLabel('Meal type'),
             SegmentedPills(
@@ -114,7 +138,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
                     controller: _price,
                     hint: '60',
                     numeric: true,
-                    validator: _moreThanZero,
+                    validator: Validators.price,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -124,7 +148,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
                     controller: _calories,
                     hint: '520',
                     numeric: true,
-                    validator: _moreThanZero,
+                    validator: Validators.calories,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -134,7 +158,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
                     controller: _protein,
                     hint: '19',
                     numeric: true,
-                    validator: _protein0,
+                    validator: Validators.protein,
                   ),
                 ),
               ],
@@ -144,7 +168,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
               spacing: AppSpacing.sm,
               children: [
                 for (final item in _ingredients)
-                  AppChip(label: item, onDelete: () => setState(() => _ingredients.remove(item))),
+                  AppChip(label: item.text, onDelete: () => setState(() => _ingredients.remove(item))),
                 AppChip(label: 'Add', icon: LucideIcons.plus, accent: true, onTap: _addIngredient),
               ],
             ),
@@ -172,7 +196,7 @@ class _DishFormScreenState extends State<DishFormScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            PillButton(label: 'Save dish', icon: LucideIcons.check, onPressed: _save),
+            PillButton(label: 'Save dish', icon: LucideIcons.check, onPressed: _saving ? null : _save),
           ],
         ),
       ),

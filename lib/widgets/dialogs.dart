@@ -46,6 +46,7 @@ Future<String?> showTextInputDialog(
   BuildContext context, {
   required String title,
   required String hint,
+  int maxLength = 40,
 }) async {
   final controller = TextEditingController();
   final result = await showDialog<String>(
@@ -60,7 +61,8 @@ Future<String?> showTextInputDialog(
         autofocus: true,
         style: AppText.body,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(hintText: hint),
+        maxLength: maxLength,
+        decoration: InputDecoration(hintText: hint, counterText: ''),
         onSubmitted: (value) => Navigator.of(context).pop(value),
       ),
       actions: [
@@ -90,3 +92,38 @@ void showAppSnack(BuildContext context, String message, {SnackBarAction? action}
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message), action: action));
 }
+
+/// Runs a database action. If it fails the user sees a message instead of a
+/// crash. Returns true when it worked.
+Future<bool> tryAction(BuildContext context, Future<void> Function() action) async {
+  try {
+    await action();
+    return true;
+  } catch (e) {
+    debugPrint('Action failed: $e');
+    if (context.mounted) showAppSnack(context, 'Could not save. Please try again.');
+    return false;
+  }
+}
+
+/// Explains a problem, with one OK button. Used when no plan is possible.
+Future<void> showInfoDialog(BuildContext context, {required String title, required String message}) => showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+        title: Text(title, style: AppText.h2),
+        content: Text(message, style: AppText.body.copyWith(color: AppColors.gray)),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(64, AppSizes.touch),
+              shape: const StadiumBorder(),
+            ),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );

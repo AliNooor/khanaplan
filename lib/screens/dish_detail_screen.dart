@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../app_router.dart';
-import '../data/mock_data.dart';
 import '../models/dish.dart';
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/app_card.dart';
@@ -15,24 +16,30 @@ import '../widgets/stat_tile.dart';
 
 /// Pushed screen: full info on one dish, with edit and delete.
 class DishDetailScreen extends StatelessWidget {
-  const DishDetailScreen({super.key, required this.dish});
+  const DishDetailScreen({super.key, required this.dishId});
 
-  final Dish dish;
+  final int dishId;
 
-  Future<void> _delete(BuildContext context) async {
+  Future<void> _delete(BuildContext context, Dish dish) async {
     final ok = await showConfirmDialog(
       context,
       title: 'Delete this dish?',
       message: '${dish.fullName} will be removed from your dishes and from this week\'s plan.',
     );
     if (!ok || !context.mounted) return;
-    showAppSnack(context, '${dish.name} deleted (demo: data is saved in Assignment 3)');
-    Navigator.of(context).pop();
+    final navigator = Navigator.of(context);
+    final deleted = await tryAction(context, () => context.read<AppState>().deleteDish(dishId));
+    if (!deleted || !context.mounted) return;
+    showAppSnack(context, '${dish.name} deleted');
+    navigator.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final planned = MockData.wherePlanned(dish);
+    final state = context.watch<AppState>();
+    final dish = state.dishById(dishId);
+    if (dish == null) return const Scaffold(); // just deleted, the screen is closing
+    final planned = state.plan?.wherePlanned(dishId) ?? const <String>[];
 
     return Scaffold(
       appBar: KpTopBar(
@@ -46,7 +53,7 @@ class DishDetailScreen extends StatelessWidget {
             icon: LucideIcons.trash2,
             tooltip: 'Delete dish',
             color: AppColors.danger,
-            onPressed: () => _delete(context),
+            onPressed: () => _delete(context, dish),
           ),
         ],
       ),
@@ -122,10 +129,10 @@ class DishDetailScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("In this week's plan", style: AppText.label.copyWith(fontWeight: FontWeight.w600)),
+                      Text('In your week plan', style: AppText.label.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(
-                        planned.isEmpty ? 'Not planned this week' : planned.join(', '),
+                        planned.isEmpty ? 'Not in the plan' : planned.join(', '),
                         style: AppText.caption,
                       ),
                     ],
