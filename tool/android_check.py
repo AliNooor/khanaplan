@@ -62,7 +62,14 @@ def see(pattern, wait=20):
 
 
 def tap(pattern, wait=20):
-    _, (x1, y1, x2, y2) = see(pattern, wait)
+    box = see(pattern, wait)[1]
+    for _ in range(10):  # wait until the button stops moving
+        time.sleep(0.4)
+        again = find(pattern, 5)
+        if again and again[1] == box:
+            break
+        box = again[1] if again else box
+    x1, y1, x2, y2 = box
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
     time.sleep(1.2)
 
@@ -89,6 +96,11 @@ def scroll_down():
     x, h = size[0] // 2, size[1]
     adb("shell", "input", "swipe", str(x), str(int(h * 0.7)), str(x), str(int(h * 0.3)), "400")
     time.sleep(1.2)
+
+
+def pending_alarms():
+    """Alarms that Android will still fire for the app (not its alarm history)."""
+    return re.findall(r"RTC\w* #\d+: Alarm\{[^}]*" + re.escape(APP) + r"[^}]*\}", adb("shell", "dumpsys", "alarm"))
 
 
 def start():
@@ -136,6 +148,7 @@ def main():
     fill(3, "15")
     hide_keyboard()
     tap("^Add$")
+    see("^Add ingredient")
     fill(-1, "Lauki 250 g")
     tap("^Add$")
     hide_keyboard()
@@ -188,6 +201,8 @@ def main():
 
     print("== Reminder (FR-08): deny, then allow")
     tap("^Settings")
+    if pending_alarms():
+        raise SystemExit("FAIL: an alarm exists before the reminder is on")
     tap("Remind me to plan")
     see("Allow KhanaPlan to send you notifications|Allow.*notifications")
     shot("08_permission")
@@ -199,11 +214,11 @@ def main():
     adb("shell", "pm", "grant", APP, "android.permission.POST_NOTIFICATIONS")
     tap("Remind me to plan")
     time.sleep(3)
-    alarms = adb("shell", "dumpsys", "alarm")
-    if APP not in alarms:
+    alarms = pending_alarms()
+    if not alarms:
         shot("FAILED")
         raise SystemExit("FAIL: no weekly alarm was scheduled")
-    print("  ok: weekly alarm is scheduled")
+    print("  ok: weekly alarm is scheduled", alarms)
     if not find("Send test notification", 4):
         scroll_down()
     shot("10_settings")
@@ -234,7 +249,9 @@ def main():
     adb("shell", "am", "force-stop", APP)
     start()
     see("21 meals", 60)
-    if APP not in adb("shell", "dumpsys", "alarm"):
+    time.sleep(3)
+    print("  alarms:", pending_alarms())
+    if not pending_alarms():
         raise SystemExit("FAIL: the reminder was lost after a restart")
     crashes = adb("logcat", "-d", "-b", "crash")
     if APP in crashes:
