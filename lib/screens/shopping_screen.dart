@@ -1,39 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
-import '../data/mock_data.dart';
 import '../models/plan.dart';
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/app_card.dart';
+import '../widgets/dialogs.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/stat_tile.dart';
 
 /// Tab 3: shopping list made from the plan. The user ticks items in the market.
-class ShoppingScreen extends StatefulWidget {
+class ShoppingScreen extends StatelessWidget {
   const ShoppingScreen({super.key});
 
   @override
-  State<ShoppingScreen> createState() => _ShoppingScreenState();
-}
-
-class _ShoppingScreenState extends State<ShoppingScreen> {
-  final List<ShoppingGroup> _groups = MockData.shoppingList();
-  final int _total = MockData.planTotal(MockData.weekPlan());
-
-  Iterable<ShoppingItem> get _allItems => _groups.expand((g) => g.items);
-
-  void _clearTicks() {
-    setState(() {
-      for (final item in _allItems) {
-        item.bought = false;
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final all = _allItems.toList();
+    final state = context.watch<AppState>();
+    final groups = state.shoppingList;
+    final all = groups.expand((g) => g.items).toList();
     final bought = all.where((i) => i.bought).length;
 
     return SafeArea(
@@ -61,7 +47,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
-                    Expanded(child: StatTile(value: formatRs(_total), label: 'Week total', highlight: true)),
+                    Expanded(child: StatTile(value: formatRs(state.planCost), label: 'Week total', highlight: true)),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(child: StatTile(value: '${all.length}', label: 'Items to buy')),
                   ],
@@ -77,7 +63,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
                             child: Text('$bought of ${all.length} bought', style: AppText.label),
                           ),
                           TextButton(
-                            onPressed: bought == 0 ? null : _clearTicks,
+                            onPressed: bought == 0 ? null : () => tryAction(context, state.clearBought),
                             style: TextButton.styleFrom(minimumSize: const Size(AppSizes.touch, AppSizes.touch)),
                             child: const Text('Clear ticks'),
                           ),
@@ -98,7 +84,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
                     ],
                   ),
                 ),
-                for (final group in _groups) ...[
+                for (final group in groups) ...[
                   const SizedBox(height: AppSpacing.cardGap),
                   AppCard(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.md, 12, AppSpacing.md, AppSpacing.xs),
@@ -116,7 +102,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
                         for (final item in group.items)
                           _ItemRow(
                             item: item,
-                            onChanged: (value) => setState(() => item.bought = value),
+                            onChanged: (value) => tryAction(context, () => state.setBought(item, bought: value)),
                           ),
                       ],
                     ),
