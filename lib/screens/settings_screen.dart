@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../app_router.dart';
-import '../data/mock_data.dart';
+import '../models/home_settings.dart';
+import '../models/plan.dart';
+import '../services/reminder_service.dart';
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/app_card.dart';
@@ -20,16 +24,12 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  static const _weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-  bool _reminderOn = true;
-  String _day = 'Sunday';
-  TimeOfDay _time = const TimeOfDay(hour: 19, minute: 0);
-
+  AppState get _state => context.read<AppState>();
   void _openMakePlan() => Navigator.of(context).pushNamed(AppRoutes.makePlan);
 
   Future<void> _pickDay() async {
-    final picked = await showModalBottomSheet<String>(
+    final current = _state.settings.reminderDay;
+    final picked = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
       builder: (context) => SafeArea(
@@ -42,12 +42,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.sm),
                 child: Text('Reminder day', style: AppText.h2),
               ),
-              for (final day in _weekDays)
+              for (var day = 1; day <= 7; day++)
                 ListTile(
                   minTileHeight: 52,
                   contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-                  title: Text(day, style: AppText.body),
-                  trailing: day == _day ? const Icon(LucideIcons.check, color: AppColors.primary) : null,
+                  title: Text(weekDayNames[day - 1], style: AppText.body),
+                  trailing: day == current ? const Icon(LucideIcons.check, color: AppColors.primary) : null,
                   onTap: () => Navigator.of(context).pop(day),
                 ),
               const SizedBox(height: AppSpacing.sm),
@@ -56,33 +56,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
-    if (picked != null) setState(() => _day = picked);
+    if (picked != null) await _run(() => _state.setReminderTime(day: picked));
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: _time);
-    if (picked != null) setState(() => _time = picked);
+    final s = _state.settings;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: s.reminderHour, minute: s.reminderMinute),
+    );
+    if (picked != null) await _run(() => _state.setReminderTime(hour: picked.hour, minute: picked.minute));
   }
 
-  /// Visual stand-in for the weekly phone notification (real one comes in A3).
-  /// Tapping "Open" goes to Make a plan, like tapping the real notification.
-  void _testNotification() {
-    showAppSnack(
-      context,
-      'KhanaPlan: Time to plan next week\'s meals!',
-      action: SnackBarAction(label: 'Open', onPressed: _openMakePlan),
-    );
+  Future<void> _toggleReminder(bool on) => _run(() => _state.setReminder(on: on));
+
+  Future<void> _testNotification() => _run(_state.sendTestNotification);
+
+  /// Runs a reminder action and explains the problem when it did not work.
+  Future<void> _run(Future<ReminderResult> Function() action) async {
+    var result = ReminderResult.ok;
+    await tryAction(context, () async => result = await action());
+    if (!mounted) return;
+    switch (result) {
+      case ReminderResult.ok:
+        break;
+      case ReminderResult.denied:
+        await showInfoDialog(
+          context,
+          title: 'Notifications are blocked',
+          message: 'KhanaPlan cannot remind you until you allow notifications in your phone or browser settings. '
+              'Everything else in the app still works.',
+        );
+      case ReminderResult.unavailable:
+        await showInfoDialog(
+          context,
+          title: 'Reminders do not work here',
+          message: 'This device or browser cannot show notifications. Everything else in the app still works.',
+        );
+    }
   }
 
   Future<void> _resetSamples() async {
     final ok = await showConfirmDialog(
       context,
       title: 'Reset sample dishes?',
-      message: 'The ${MockData.dishes.length} sample dishes come back with their first prices. Your own dishes stay.',
+      message: 'The 30 sample dishes come back with their first prices. Your own dishes stay.',
       confirmLabel: 'Reset',
       danger: false,
     );
-    if (ok && mounted) showAppSnack(context, 'Sample dishes reset (demo)');
+    if (!ok || !mounted) return;
+    if (await tryAction(context, _state.loadSampleDishes) && mounted) showAppSnack(context, 'Sample dishes reset');
   }
 
   Future<void> _deleteAll() async {
@@ -92,11 +115,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       message: 'All dishes, plans and settings are removed from this phone. This cannot be undone.',
       confirmLabel: 'Delete all',
     );
-    if (ok && mounted) showAppSnack(context, 'All data deleted (demo: nothing is stored yet)');
+    if (!ok || !mounted) return;
+    if (await tryAction(context, _state.deleteAllData) && mounted) showAppSnack(context, 'All data deleted');
   }
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<AppState>().settings;
+    final reminderOn = settings.reminderOn;
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 12, AppSpacing.screen, AppSpacing.lg),
@@ -110,28 +136,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SettingsTile(
                   icon: LucideIcons.users,
                   title: 'Family size',
-                  value: '${MockData.familySize} people',
+                  value: '${settings.familySize} ${settings.familySize == 1 ? 'person' : 'people'}',
                   onTap: _openMakePlan,
                 ),
                 const Divider(indent: 52),
                 SettingsTile(
                   icon: LucideIcons.wallet,
                   title: 'Weekly budget',
-                  value: formatRs(MockData.weeklyBudget),
+                  value: formatRs(settings.weeklyBudget),
                   onTap: _openMakePlan,
                 ),
                 const Divider(indent: 52),
                 SettingsTile(
                   icon: LucideIcons.target,
                   title: 'Goal',
-                  value: 'Keep weight',
+                  value: '${settings.goal.label} weight',
                   onTap: _openMakePlan,
                 ),
                 const Divider(indent: 52),
                 SettingsTile(
                   icon: LucideIcons.ban,
                   title: 'Foods to avoid',
-                  value: MockData.avoidFoods.join(', '),
+                  value: settings.avoidFoods.isEmpty ? 'None' : settings.avoidFoods.join(', '),
                   onTap: _openMakePlan,
                 ),
               ],
@@ -145,26 +171,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SettingsTile(
                   icon: LucideIcons.bellRing,
                   title: 'Remind me to plan',
-                  onTap: () => setState(() => _reminderOn = !_reminderOn),
+                  onTap: () => _toggleReminder(!reminderOn),
                   trailing: Switch(
-                    value: _reminderOn,
-                    onChanged: (v) => setState(() => _reminderOn = v),
+                    value: reminderOn,
+                    onChanged: _toggleReminder,
                   ),
                 ),
                 const Divider(indent: 52),
                 SettingsTile(
                   icon: LucideIcons.calendarDays,
                   title: 'Day',
-                  value: _day,
-                  enabled: _reminderOn,
+                  value: weekDayNames[settings.reminderDay - 1],
+                  enabled: reminderOn,
                   onTap: _pickDay,
                 ),
                 const Divider(indent: 52),
                 SettingsTile(
                   icon: LucideIcons.clock,
                   title: 'Time',
-                  value: _time.format(context),
-                  enabled: _reminderOn,
+                  value: TimeOfDay(hour: settings.reminderHour, minute: settings.reminderMinute).format(context),
+                  enabled: reminderOn,
                   onTap: _pickTime,
                 ),
                 Padding(
@@ -173,7 +199,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label: 'Send test notification',
                     icon: LucideIcons.bell,
                     variant: PillVariant.outline,
-                    onPressed: _reminderOn ? _testNotification : null,
+                    onPressed: _testNotification,
                   ),
                 ),
               ],
@@ -201,7 +227,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'KhanaPlan 0.2 · Assignment 2 UI with sample data',
+            'KhanaPlan 0.3 · Your data stays on this device',
             textAlign: TextAlign.center,
             style: AppText.caption,
           ),

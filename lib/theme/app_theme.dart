@@ -53,32 +53,26 @@ class AppText {
 
   static const _tabular = [FontFeature.tabularFigures()];
 
-  static TextStyle get h1 => GoogleFonts.inter(
-      fontSize: 26, fontWeight: FontWeight.w600, color: AppColors.ink, height: 1.2);
+  static TextStyle get h1 =>
+      GoogleFonts.inter(fontSize: 26, fontWeight: FontWeight.w600, color: AppColors.ink, height: 1.2);
 
-  static TextStyle get h2 => GoogleFonts.inter(
-      fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.ink, height: 1.25);
+  static TextStyle get h2 =>
+      GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.ink, height: 1.25);
 
-  static TextStyle get body => GoogleFonts.inter(
-      fontSize: 16, fontWeight: FontWeight.w400, color: AppColors.ink, height: 1.4);
+  static TextStyle get body =>
+      GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400, color: AppColors.ink, height: 1.4);
 
-  static TextStyle get label => GoogleFonts.inter(
-      fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.ink, height: 1.3);
+  static TextStyle get label =>
+      GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.ink, height: 1.3);
 
-  static TextStyle get caption => GoogleFonts.inter(
-      fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.gray, height: 1.35);
+  static TextStyle get caption =>
+      GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.gray, height: 1.35);
 
-  static TextStyle get price => GoogleFonts.inter(
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
-      color: AppColors.ink,
-      fontFeatures: _tabular);
+  static TextStyle get price =>
+      GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink, fontFeatures: _tabular);
 
-  static TextStyle get bigNumber => GoogleFonts.inter(
-      fontSize: 30,
-      fontWeight: FontWeight.w700,
-      color: Colors.white,
-      fontFeatures: _tabular);
+  static TextStyle get bigNumber =>
+      GoogleFonts.inter(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white, fontFeatures: _tabular);
 }
 
 class AppTheme {
@@ -104,8 +98,8 @@ class AppTheme {
         );
 
     return base.copyWith(
-      textTheme: GoogleFonts.interTextTheme(base.textTheme)
-          .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink),
+      textTheme:
+          GoogleFonts.interTextTheme(base.textTheme).apply(bodyColor: AppColors.ink, displayColor: AppColors.ink),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
