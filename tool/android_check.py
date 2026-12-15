@@ -121,6 +121,29 @@ def start():
     return adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 
 
+def save_evidence():
+    """Phone log and the state of every app thread, to find out why it stopped."""
+    (OUT / "logcat.txt").write_text(adb("logcat", "-d", "-t", "4000"), encoding="utf-8")
+    pid = adb("shell", "pidof", APP).strip()
+    adb("root")
+    time.sleep(3)
+    parts = [adb("shell", "uptime"), adb("shell", "top", "-b", "-n", "1", "-m", "15")]
+    if pid:
+        parts.append(adb("shell", "debuggerd", "-b", pid))
+    (OUT / "threads.txt").write_text("\n\n".join(parts), encoding="utf-8")
+
+
+def first_starts(count):
+    """Starts the app like a new user, several times, and measures how long it loads."""
+    print(f"== {count} first starts with an empty phone storage")
+    for i in range(count):
+        adb("shell", "pm", "clear", APP)
+        began = time.time()
+        start()
+        see("No plan yet", 60)
+        print(f"  start {i + 1}: ready within {time.time() - began:.1f} s")
+
+
 def main():
     print("== Install and first start")
     adb("uninstall", APP)
@@ -128,6 +151,7 @@ def main():
     start()
     see("No plan yet", 90)
     shot("01_first_start")
+    first_starts(10)
 
     print("== Make a plan (FR-06, FR-07)")
     tap("^Make a plan")
@@ -278,4 +302,8 @@ def main():
     print("ALL ANDROID CHECKS PASSED")
 
 
-main()
+try:
+    main()
+except BaseException:
+    save_evidence()
+    raise
