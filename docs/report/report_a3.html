@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KhanaPlan_Assignment3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4;
+    margin: 15mm 17mm 15mm 17mm;
+    @bottom-center { content: counter(page); font-family: Manrope, Arial, sans-serif; font-size: 9pt; color: #000; }
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Manrope, Arial, sans-serif; color: #000; font-size: 9.6pt; line-height: 1.42; margin: 0; }
+  h1 { font-size: 15pt; font-weight: 700; margin: 3.5mm 0 1.5mm; }
+  p { margin: 0 0 1.8mm; }
+  ul { margin: 0 0 1.8mm; padding-left: 6mm; }
+  li { margin-bottom: 0.5mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.7pt; margin: 1mm 0 2.5mm; }
+  th { text-align: left; background: #F2F2F2; font-weight: 700; }
+  th, td { padding: 1.1mm 1.8mm; border: 0.25mm solid #000; vertical-align: top; }
+  .page { page-break-after: always; padding-right: 0.5mm; }
+  .page:last-child { page-break-after: auto; }
+  .head { text-align: center; margin-bottom: 3mm; }
+  .head .course { font-size: 10pt; }
+  .head .app { font-size: 21pt; font-weight: 700; margin: 2mm 0 0.5mm; }
+  .head .tag { font-size: 9.8pt; margin-bottom: 2mm; }
+  .head .line { font-size: 9.3pt; margin: 0.3mm 0; }
+  .fig { width: 100%; }
+  .caption { font-size: 8.6pt; font-style: italic; text-align: center; margin: 0.5mm 0 2mm; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 3mm; }
+  .shot img { width: 100%; border: 0.25mm solid #000; display: block; }
+  .shot .t { font-weight: 700; font-size: 8.4pt; margin-top: 1mm; }
+  .shot .d { font-size: 7.6pt; line-height: 1.3; }
+  .mono { font-family: "Liberation Mono", Consolas, monospace; font-size: 8.3pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .tight table { font-size: 8.4pt; }
+  .tight th, .tight td { padding: 0.7mm 1.8mm; }
+  .tight h1 { margin-top: 2.5mm; }
+  .tight p, .tight li { font-size: 9.2pt; }
+  .shots { margin-top: 2mm; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="head">
+    <div class="course">Mobile Application Development</div>
+    <div class="course">Assignment 3: Data and Functionality</div>
+    <div class="app">KhanaPlan</div>
+    <div class="tag">A phone app that plans a week of healthy Pakistani home meals inside your grocery budget.</div>
+    <div class="line"><b>Group:</b> Solo &nbsp;&nbsp; <b>Member:</b> Ali Noor Awan (B24S0790CS044) &nbsp;&nbsp; <b>Date:</b> 15 December 2026</div>
+    <div class="line"><b>GitHub:</b> https://github.com/AliNooor/khanaplan</div>
+  </div>
+
+  <h1>1. What changed since Assignment 2</h1>
+  <p>In Assignment 2 all 7 screens worked with dummy data. Now the same screens read and write a real <b>SQLite</b> database, and everything is still there after the app is closed. The dummy data file is deleted. All <b>8 Must requirements</b> are done: dish CRUD, search, filter and sort, home details, the planner that builds 21 meals inside the budget, and the weekly notification.</p>
+  <p>A new user still gets 30 starter dishes, as planned in Assignment 1. They are copied into the database once, on the first start, and after that they are normal rows that the user can edit or delete. There is no ready-made plan any more: the Week screen is empty until the user makes one.</p>
+
+  <h1>2. Database</h1>
+  <svg class="fig" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, Arial" font-size="9.3" fill="#000"><rect x="8" y="14" width="172" height="77" fill="#fff" stroke="#000"/><rect x="8" y="14" width="172" height="18" fill="#F2F2F2" stroke="#000"/><text x="14" y="27" font-weight="700" font-size="10.5">ingredients</text><text x="14" y="45" font-weight="700" font-size="8.5">PK</text><text x="38" y="45">id INTEGER</text><text x="14" y="58" font-weight="700" font-size="8.5">FK</text><text x="38" y="58">dish_id INTEGER</text><text x="14" y="71" font-weight="700" font-size="8.5"></text><text x="38" y="71">name TEXT</text><text x="14" y="84" font-weight="700" font-size="8.5"></text><text x="38" y="84">amount TEXT</text><rect x="262" y="14" width="190" height="142" fill="#fff" stroke="#000"/><rect x="262" y="14" width="190" height="18" fill="#F2F2F2" stroke="#000"/><text x="268" y="27" font-weight="700" font-size="10.5">dishes</text><text x="268" y="45" font-weight="700" font-size="8.5">PK</text><text x="292" y="45">id INTEGER</text><text x="268" y="58" font-weight="700" font-size="8.5"></text><text x="292" y="58">name TEXT, not empty</text><text x="268" y="71" font-weight="700" font-size="8.5"></text><text x="292" y="71">side TEXT, can be null</text><text x="268" y="84" font-weight="700" font-size="8.5"></text><text x="292" y="84">meal_type TEXT, 3 values</text><text x="268" y="97" font-weight="700" font-size="8.5"></text><text x="292" y="97">price INTEGER &gt; 0</text><text x="268" y="110" font-weight="700" font-size="8.5"></text><text x="292" y="110">calories INTEGER &gt; 0</text><text x="268" y="123" font-weight="700" font-size="8.5"></text><text x="292" y="123">protein INTEGER &gt;= 0</text><text x="268" y="136" font-weight="700" font-size="8.5"></text><text x="292" y="136">vegetarian INTEGER 0 / 1</text><text x="268" y="149" font-weight="700" font-size="8.5"></text><text x="292" y="149">sample_no INTEGER, unique</text><rect x="532" y="14" width="180" height="77" fill="#fff" stroke="#000"/><rect x="532" y="14" width="180" height="18" fill="#F2F2F2" stroke="#000"/><text x="538" y="27" font-weight="700" font-size="10.5">plan_meals</text><text x="538" y="45" font-weight="700" font-size="8.5">PK</text><text x="562" y="45">plan_id INTEGER (FK)</text><text x="538" y="58" font-weight="700" font-size="8.5">PK</text><text x="562" y="58">day INTEGER 0 to 6</text><text x="538" y="71" font-weight="700" font-size="8.5">PK</text><text x="562" y="71">meal_type TEXT</text><text x="538" y="84" font-weight="700" font-size="8.5">FK</text><text x="562" y="84">dish_id INTEGER</text><rect x="532" y="130" width="180" height="51" fill="#fff" stroke="#000"/><rect x="532" y="130" width="180" height="18" fill="#F2F2F2" stroke="#000"/><text x="538" y="143" font-weight="700" font-size="10.5">plans</text><text x="538" y="161" font-weight="700" font-size="8.5">PK</text><text x="562" y="161">id INTEGER</text><text x="538" y="174" font-weight="700" font-size="8.5"></text><text x="562" y="174">week_start TEXT (date)</text><rect x="532" y="222" width="180" height="51" fill="#fff" stroke="#000"/><rect x="532" y="222" width="180" height="18" fill="#F2F2F2" stroke="#000"/><text x="538" y="235" font-weight="700" font-size="10.5">shopping_ticks</text><text x="538" y="253" font-weight="700" font-size="8.5">PK</text><text x="562" y="253">plan_id INTEGER (FK)</text><text x="538" y="266" font-weight="700" font-size="8.5">PK</text><text x="562" y="266">item TEXT</text><rect x="8" y="186" width="172" height="38" fill="#fff" stroke="#000"/><rect x="8" y="186" width="172" height="18" fill="#F2F2F2" stroke="#000"/><text x="14" y="199" font-weight="700" font-size="10.5">avoid_foods</text><text x="14" y="217" font-weight="700" font-size="8.5">PK</text><text x="38" y="217">name TEXT</text><rect x="262" y="186" width="190" height="90" fill="#fff" stroke="#000"/><rect x="262" y="186" width="190" height="18" fill="#F2F2F2" stroke="#000"/><text x="268" y="199" font-weight="700" font-size="10.5">settings (1 row)</text><text x="268" y="217" font-weight="700" font-size="8.5">PK</text><text x="292" y="217">id INTEGER = 1</text><text x="268" y="230" font-weight="700" font-size="8.5"></text><text x="292" y="230">weekly_budget, family_size</text><text x="268" y="243" font-weight="700" font-size="8.5"></text><text x="292" y="243">goal, max_twice</text><text x="268" y="256" font-weight="700" font-size="8.5"></text><text x="292" y="256">reminder_on, reminder_day</text><text x="268" y="269" font-weight="700" font-size="8.5"></text><text x="292" y="269">reminder_hour, reminder_minute</text><line x1="262" y1="58" x2="180" y2="58" stroke="#000" stroke-width="1.2"/><text x="254" y="54" text-anchor="middle" font-weight="700">1</text><text x="188" y="54" text-anchor="middle" font-weight="700">N</text><line x1="452" y1="58" x2="532" y2="58" stroke="#000" stroke-width="1.2"/><text x="460" y="54" text-anchor="middle" font-weight="700">1</text><text x="524" y="54" text-anchor="middle" font-weight="700">N</text><line x1="622" y1="130" x2="622" y2="91" stroke="#000" stroke-width="1.2"/><text x="628" y="126" font-weight="700">1</text><text x="628" y="102" font-weight="700">N</text><line x1="622" y1="181" x2="622" y2="222" stroke="#000" stroke-width="1.2"/><text x="628" y="192" font-weight="700">1</text><text x="628" y="218" font-weight="700">N</text></svg>
+  <div class="caption">Figure 1. Database schema. PK = primary key, FK = foreign key, 1 and N show a one-to-many relation.</div>
+  <ul>
+    <li><b>One dish has many ingredients</b>, and one dish can be in many plan meals. When a dish is deleted, its ingredients and its meals in the plan are deleted too (ON DELETE CASCADE), and the Week screen shows "Tap to choose a dish" in that place.</li>
+    <li><b>One plan has up to 21 meals.</b> The primary key (plan, day, meal type) makes it impossible to save two dinners on one day.</li>
+    <li><b>The database checks values too.</b> Price and calories must be above 0 and the meal type must be one of 3 values, so wrong data cannot be saved even if a form check is missed.</li>
+    <li><b>Separate layers:</b> all SQL is in <span class="mono">lib/data/</span> (one repository each for dishes, plan and settings). Screens only talk to <span class="mono">AppState</span> (provider), which calls the repositories. Every query uses ? arguments, so typed text can never run as SQL.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h1 style="margin-top:0">3. Requirements check</h1>
+  <p>This is the requirements table from Assignment 1 with the status added.</p>
+  <table>
+    <tr><th style="width:8.5%">ID</th><th style="width:39%">Requirement</th><th style="width:9%">Priority</th><th style="width:10.5%">Status</th><th>Note</th></tr>
+    <tr><td>FR-01</td><td>Add a dish with name, meal type, price, calories, protein and ingredients</td><td>Must</td><td>Done</td><td>One form, saved in the dishes and ingredients tables</td></tr>
+    <tr><td>FR-02</td><td>See all saved dishes in a list and open one for full details</td><td>Must</td><td>Done</td><td>List and detail are read from SQLite</td></tr>
+    <tr><td>FR-03</td><td>Edit any field of a saved dish</td><td>Must</td><td>Done</td><td>Same form with the fields filled in</td></tr>
+    <tr><td>FR-04</td><td>Delete a dish after a confirm message</td><td>Must</td><td>Done</td><td>Asks "Delete this dish?" first</td></tr>
+    <tr><td>FR-05</td><td>Search by name, filter by meal type, sort by price or protein</td><td>Must</td><td>Done</td><td>All three work together in one SQL query</td></tr>
+    <tr><td>FR-06</td><td>Set weekly budget, family size, goal and foods to avoid</td><td>Must</td><td>Done</td><td>Saved from Make a plan and shown in Settings</td></tr>
+    <tr><td>FR-07</td><td>Build a 7-day plan (21 meals) within the budget, no dish more than 2 times</td><td>Must</td><td>Done</td><td>50 random plans tested, all kept the rules</td></tr>
+    <tr><td>FR-08</td><td>Weekly local notification on the day and time the user picks</td><td>Must</td><td>Done</td><td>Scheduled for the right day and time, see section 6</td></tr>
+    <tr><td>FR-09</td><td>Shopping list from the plan, tick items as bought</td><td>Should</td><td>Done</td><td>Planned for A4 but already works, ticks are saved</td></tr>
+    <tr><td>FR-10</td><td>Swap one meal for another dish of the same type</td><td>Should</td><td>Done</td><td>Planned for A4 but already works, swap is saved</td></tr>
+    <tr><td>FR-11</td><td>Clear message when no plan fits, with the lowest budget that works</td><td>Should</td><td>Done</td><td>Planned for A4 but the planner already needed it</td></tr>
+    <tr><td>FR-12</td><td>Back up dishes to the cloud</td><td>Could</td><td>Not done</td><td>Planned for A4 only if there is time</td></tr>
+    <tr><td>NFR-01</td><td>Week screen opens in under 2 seconds on a mid-range phone</td><td>-</td><td>Partial</td><td>1.1 s on a fast emulator, 2.3 to 2.9 s on a slow one. Not measured on a real phone yet</td></tr>
+    <tr><td>NFR-02</td><td>Works with no internet, and data stays after restart</td><td>-</td><td>Done</td><td>Tested in airplane mode with a forced restart</td></tr>
+    <tr><td>NFR-03</td><td>A plan from 30 dishes in under 3 seconds</td><td>-</td><td>Done</td><td>Slowest of 10 runs: 12 ms on my laptop</td></tr>
+    <tr><td>NFR-04</td><td>Touch targets 48 x 48 dp, contrast 4.5 : 1</td><td>-</td><td>Done</td><td>Same theme and components as Assignment 2</td></tr>
+  </table>
+
+  <h1>4. How the main features work</h1>
+  <ul>
+    <li><b>Planner:</b> it removes dishes with foods to avoid, then starts with the cheapest possible week. If that is already over the budget, no plan exists, and the app shows the lowest budget that works. If not, it makes 12,000 small random changes and keeps the better ones, so each day gets closer to the calorie goal. It also tries not to repeat a dish 2 days in a row. A change that breaks the budget or the 2-times rule is never accepted.</li>
+    <li><b>Validation:</b> dish name 3 to 50 letters, price Rs 1 to 5,000, calories 1 to 3,000, protein 0 to 200 g, at least 1 ingredient, budget Rs 1,000 to 200,000. The same dish cannot be added twice. Each error is shown in red under its field.</li>
+    <li><b>Persistence:</b> dishes, plan, settings, reminder and shopping ticks are all saved at the moment they change. There is no save-on-exit that could be missed.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h1 style="margin-top:0">5. Screenshots of working features</h1>
+  <p>Taken on an Android 14 emulator (Pixel 7) with the release APK.</p>
+  <div class="shots">
+    <div class="shot"><img src="../screenshots/a3_week.jpg"><div class="t">Week plan (FR-07)</div><div class="d">21 meals inside Rs 7,500, saved in the database.</div></div>
+    <div class="shot"><img src="../screenshots/a3_no_plan.jpg"><div class="t">Budget too low</div><div class="d">Shows the lowest budget that works.</div></div>
+    <div class="shot"><img src="../screenshots/a3_form_errors.jpg"><div class="t">Form checks</div><div class="d">Red messages when the form is empty.</div></div>
+    <div class="shot"><img src="../screenshots/a3_search.jpg"><div class="t">Search (FR-05)</div><div class="d">Finds the new dish by name.</div></div>
+    <div class="shot"><img src="../screenshots/a3_detail.jpg"><div class="t">After edit (FR-03)</div><div class="d">Price changed from Rs 48 to Rs 52.</div></div>
+    <div class="shot"><img src="../screenshots/a3_restart.jpg"><div class="t">After restart</div><div class="d">Same plan after a forced stop, in airplane mode.</div></div>
+    <div class="shot"><img src="../screenshots/a3_delete.jpg"><div class="t">Delete (FR-04)</div><div class="d">Asks first.</div></div>
+    <div class="shot"><img src="../screenshots/a3_shopping.jpg"><div class="t">Shopping list</div><div class="d">Added up from the plan, with a tick.</div></div>
+  </div>
+</section>
+
+<section class="page">
+  <h1 style="margin-top:0">6. Integration: weekly notification (FR-08)</h1>
+  <p>The one device feature is a <b>local notification</b> with flutter_local_notifications. In Settings the user turns the reminder on and picks a day and time. Android keeps it scheduled, also when the app is closed. Tapping it opens Make a plan.</p>
+  <div class="shots">
+    <div class="shot"><img src="../screenshots/a3_permission.jpg"><div class="t">Permission</div><div class="d">Asked only when the user turns the reminder on.</div></div>
+    <div class="shot"><img src="../screenshots/a3_denied.jpg"><div class="t">Denied</div><div class="d">A clear message. The switch stays off and the app keeps working.</div></div>
+    <div class="shot"><img src="../screenshots/a3_settings.jpg"><div class="t">Allowed</div><div class="d">Day and time can be changed.</div></div>
+    <div class="shot"><img src="../screenshots/a3_notification.jpg"><div class="t">Notification</div><div class="d">Tapping it opens Make a plan.</div></div>
+  </div>
+  <ul style="margin-top:2.5mm">
+    <li><b>Permission denied:</b> nothing is scheduled and nothing crashes. If the user blocks notifications later in the phone settings, the switch turns itself off on the next start.</li>
+    <li><b>No internet:</b> the notification is made on the phone, so no internet is needed.</li>
+    <li><b>What I tested:</b> permission denied and allowed, the test notification, tapping it with the app open and closed, and that the reminder is still scheduled for Sunday 7:00 PM after the app restarts.</li>
+    <li><b>Not tested yet:</b> waiting for the real weekly reminder, and a phone restart (the app asks Android to set the reminder again after one). Both are on the A4 test list.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h1 style="margin-top:0">7. Issues faced and fixes</h1>
+  <table>
+    <tr><th style="width:38%">Issue</th><th>Fix</th></tr>
+    <tr><td>The Week screen forgot everything when the app closed, because Assignment 2 used dummy data.</td><td>Deleted the dummy file and moved all data to SQLite. Screens now get it through AppState.</td></tr>
+    <tr><td>Some budgets are too low for any plan, so the planner must be able to say no.</td><td>It starts from the cheapest possible week. If that is over the budget, the app stops and shows the lowest budget that works.</td></tr>
+    <tr><td>The shopping list said "42 onions", but people buy onions by weight.</td><td>Onions, tomatoes and potatoes are now shown in kg, using an average weight for one piece.</td></tr>
+    <tr><td>The first Android build failed: the notification plugin needs a newer Android SDK.</td><td>Changed compileSdk to 37. The app can still be installed on older phones.</td></tr>
+    <tr><td>After a search, coming back from a dish opened the keyboard again and it covered the tabs.</td><td>The search box now loses focus when the user taps anywhere else.</td></tr>
+    <tr><td>Screen readers saw the Add button as the whole row, and the reminder card as one long item.</td><td>Each button and settings row is now its own item. Two tests check this.</td></tr>
+    <tr><td>My laptop does not have enough space for Android Studio and an emulator.</td><td>GitHub Actions builds the APK and tests it on an Android 14 emulator after each push.</td></tr>
+  </table>
+
+  <h1>8. Testing</h1>
+  <p>There are <b>23 automatic tests</b>, and all pass: database CRUD, search, filter and sort, data after closing and opening again, planner rules, reminder dates, shopping amounts, form checks, the dish form and the settings rows. GitHub Actions also builds the APK and runs a full check on an Android 14 emulator after every push.</p>
+
+  <h1>9. GitHub</h1>
+  <p>Same repository as Assignment 2. Branches for this assignment: feature/database, feature/planner-and-validation, feature/weekly-reminder, feature/connect-screens, feature/tests-and-android-build and docs/assignment3-report, all merged into main. The README has the setup steps, feature list and database tables.</p>
+
+  <h1>10. Contribution table</h1>
+  <table>
+    <tr><th style="width:18%">Member</th><th style="width:17%">ID</th><th>Tasks done in Assignment 3</th><th style="width:9%">Share</th></tr>
+    <tr><td>Ali Noor Awan</td><td>B24S0790CS044</td><td>Database schema, dish CRUD, search, filter and sort, home details, planner, form checks, weekly notification, tests, README, report, demo video</td><td>100%</td></tr>
+  </table>
+
+  <h1>11. Tools used</h1>
+  <p><b>Tools:</b> Flutter 3.50 and Dart 3.14, sqflite (SQLite), provider, flutter_local_notifications, timezone, Git, GitHub and GitHub Actions (Android 14 emulator). <b>AI tool:</b> Claude (Anthropic) helped with the code, tests and report text. I checked the app, and the idea, requirements and design decisions are mine.</p>
+</section>
+</body>
+</html>

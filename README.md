@@ -4,93 +4,103 @@ A phone app that plans a week of healthy Pakistani home meals inside your grocer
 
 - **Course:** Mobile Application Development
 - **Group:** Solo. Ali Noor Awan (B24S0790CS044)
-- **Stage:** Assignment 2, user interface and navigation. Every screen uses dummy (hard-coded) data, and nothing is saved yet. SQLite storage and the planner come in Assignment 3.
+- **Stage:** Assignment 3, data and functionality. The app now works with a real SQLite database, and all data stays after the app is closed.
+
+## Features
+
+| Requirement | Feature | Status |
+|---|---|---|
+| FR-01 to FR-04 | Add, view, edit and delete dishes (delete asks first) | Done |
+| FR-05 | Search by name, filter by meal type, sort by price or protein | Done |
+| FR-06 | Weekly budget, family size, goal and foods to avoid | Done |
+| FR-07 | Planner: 21 meals inside the budget, no dish more than 2 times | Done |
+| FR-08 | Weekly local notification on a chosen day and time | Done |
+| FR-09 | Shopping list made from the plan, with ticks | Done (planned for A4) |
+| FR-10 | Swap one meal | Done (planned for A4) |
+| FR-11 | Message with the lowest budget that works | Done (planned for A4) |
+| FR-12 | Cloud backup | Not started (Could) |
 
 ## Tech stack
 
-Flutter 3.50 (Material 3), Dart 3.14, `lucide_icons_flutter` (Lucide icons), `google_fonts` (Inter font).
-Planned for Assignment 3: SQLite (`sqflite`) and `flutter_local_notifications`.
+Flutter 3.50 (Material 3), Dart 3.14, SQLite (`sqflite`), `provider`, `flutter_local_notifications` with `timezone`,
+`lucide_icons_flutter`, and the Inter font (bundled, so the app needs no internet).
 
-## How to run
+## Setup
 
 1. Install Flutter (stable): https://docs.flutter.dev/get-started/install
-2. Clone and run:
+2. Get the code and the packages:
 
 ```bash
 git clone https://github.com/AliNooor/khanaplan.git
 cd khanaplan
 flutter pub get
-flutter run            # Android emulator or phone (Pixel 7, API 34 used in testing)
-flutter run -d chrome  # or run it in a browser
 ```
 
-Run the tests with `flutter test`.
+3. Run it on an Android phone or emulator (Android SDK 37 is needed to build):
 
-## Screens built (7)
+```bash
+flutter run
+```
 
-| # | Screen | Type | How to reach it |
-|---|--------|------|-----------------|
-| 1 | Week (start screen) | Tab 1 | Opens on app start |
-| 2 | Make a plan | Form, pushed | Week → **Make new plan**, or the reminder notification |
-| 3 | My dishes | List, tab 2 | Bottom tab bar |
-| 4 | Dish detail | Detail, pushed | My dishes → tap a dish |
-| 5 | Add / edit dish | Form, pushed | My dishes → **+**, or Dish detail → pencil |
-| 6 | Shopping list | Tab 3 | Bottom tab bar |
-| 7 | Settings | Tab 4 | Bottom tab bar, or the bell on Week |
+**No Android SDK?** Every push builds an APK on GitHub. Open the newest green run in the
+[Actions tab](https://github.com/AliNooor/khanaplan/actions), download `khanaplan-apk` and install it on a phone.
 
-Extra UI states: swap-a-meal bottom sheet (Week), sort sheet (My dishes), delete confirm dialog,
-form error messages, and an empty state when a search finds no dish.
+**In a browser:**
 
-## Navigation
+```bash
+flutter run -d web-server --web-port 8080
+```
 
-- **Bottom tab bar** for the 4 main places (Week, Dishes, Shopping, Settings). Each tab keeps its state.
-- **Stack navigation** for Make a plan, Dish detail and Add / edit dish. They all have the same back (or close) button in the top left.
-- Android back on any tab other than Week returns to Week first.
-- All routes are in `lib/app_router.dart`.
+Then open http://localhost:8080 in Chrome. Use this and not `flutter run -d chrome`, because that one opens a
+temporary Chrome profile that forgets all data when it closes. Keep the same port, because the browser saves
+data per address. In a browser the weekly reminder only works while the app
+is open; on Android the phone keeps it scheduled when the app is closed.
+
+## Database
+
+SQLite file `khanaplan.db`, created on the first start with 30 starter dishes that the user can edit or delete.
+
+| Table | Fields |
+|---|---|
+| `dishes` | id, name, side, meal_type, price, calories, protein, vegetarian, sample_no |
+| `ingredients` | id, dish_id → dishes, name, amount |
+| `plans` | id, week_start |
+| `plan_meals` | plan_id → plans, day, meal_type, dish_id → dishes |
+| `shopping_ticks` | plan_id → plans, item |
+| `settings` | one row: weekly_budget, family_size, goal, max_twice, reminder_on, reminder_day, reminder_hour, reminder_minute |
+| `avoid_foods` | name |
+
+Deleting a dish also deletes its ingredients and its meals in the plan (`ON DELETE CASCADE`).
 
 ## Code structure
 
 ```
 lib/
-  main.dart              App start, theme, routes
+  main.dart              App start, opens Make a plan when the notification is tapped
   app_router.dart        Named routes for the pushed screens
-  theme/app_theme.dart   Style guide: colors, Inter text styles, spacing, sizes
-  models/                Dish, Ingredient, DayPlan, ShoppingItem
-  data/mock_data.dart    22 sample dishes, this week's plan, shopping list
-  utils/format.dart      Rupee formatting (Rs 7,500)
+  data/                  The only place with SQL: tables, repositories, starter dishes
+  models/                Dish, WeekPlan, HomeSettings
+  services/              Planner, shopping list builder, weekly reminder
+  state/app_state.dart   Connects the screens to the database (provider)
   screens/               The 7 screens and the tab shell
-  widgets/               Shared components (see below)
-test/                    Unit tests for the sample data and formatting
+  widgets/               Shared components
+  theme/, utils/         Style guide, rupee and date format, form checks
+test/                    Unit and database tests
+tool/android_check.py    Full check of the app on an Android emulator
 ```
 
-## Reusable components (`lib/widgets/`)
+## Tests
 
-| Component | Used on |
-|-----------|---------|
-| `AppCard`: white card, 20 dp corners | All screens |
-| `PillButton`: main 54 dp pill button | Week, Make a plan, Add / edit dish, Settings, empty states |
-| `CircleIconButton`: 48 dp round icon button | Week, Make a plan, Dish detail, top bar |
-| `AppChip`: pill chip with a count | My dishes, Make a plan, Add / edit dish, Dish detail |
-| `DishTile`: dish row with icon, info and price | Week, My dishes, swap sheet |
-| `LabeledField`: text field with label and error | Make a plan, Add / edit dish |
-| `KpTopBar`: top bar for pushed screens | Make a plan, Dish detail, Add / edit dish |
-| `SegmentedPills`: pick one option | Make a plan (goal), Add / edit dish (meal type) |
-| `StatTile`: big number and label | Dish detail, Shopping list |
-| `EmptyState`: nothing-to-show message | My dishes, Shopping list |
-| `SettingsTile`, `SectionLabel`, dialogs | Settings, forms, delete confirm |
+```bash
+flutter test
+```
 
-## Style guide
+23 tests: database CRUD, search, filter and sort, data after reopening, planner rules, reminder dates, shopping
+list, form checks and the dish form and settings rows. GitHub Actions also installs the APK on an Android 14 emulator (Pixel 7) and runs
+`tool/android_check.py`, which adds, edits and deletes a dish, restarts the app in airplane mode, denies and
+allows notifications, and taps the notification.
 
-Primary blue `#065EE3`, accent `#9BBFF3`, ink `#2D2D2D`, background `#F4F5F7`, red `#E5484D` (delete and over budget only).
-Inter font (26 / 20 / 16 / 15 / 13 sp). Lucide icons at 24 dp. 8 dp spacing grid with 18 dp screen margins.
-Every touch target is at least 48 x 48 dp. All of these values are in `lib/theme/app_theme.dart`.
+## Screens
 
-## Branches
-
-Work is done on feature branches and merged into `main`:
-`feature/theme-and-widgets`, `feature/week-and-plan-screens`, `feature/dish-screens`,
-`feature/shopping-and-settings`, `feature/navigation`, `fix/build-and-ui-polish`.
-
-## Screenshots
-
-One per screen, in [docs/screenshots](docs/screenshots) (taken at 360 x 740 dp).
+Week (start), Make a plan, My dishes, Dish detail, Add / edit dish, Shopping list, Settings.
+Screenshots are in [docs/screenshots](docs/screenshots). Reports are in [docs](docs).
