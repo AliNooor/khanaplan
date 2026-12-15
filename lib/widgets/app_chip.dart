@@ -85,14 +85,15 @@ class AppChip extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: onDelete != null ? 'Remove $label' : label,
+      label: onDelete != null ? 'Remove $label' : (count == null ? label : '$label $count'),
       selected: selected,
       child: InkWell(
         onTap: action,
         customBorder: const StadiumBorder(),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSizes.touch),
-          child: Center(widthFactor: 1, child: pill),
+          // The label above is read out, so the text inside is not read twice.
+          child: Center(widthFactor: 1, child: ExcludeSemantics(child: pill)),
         ),
       ),
     );
