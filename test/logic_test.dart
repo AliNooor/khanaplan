@@ -117,7 +117,7 @@ void main() {
     };
     expect(items['Rice']!.quantity, '1.4 kg');
     expect(items['Rice']!.bought, isTrue);
-    expect(items['Onion']!.quantity, '6');
+    expect(items['Onion']!.quantity, '660 g', reason: '6 onions of 110 g');
     expect(items['Salt']!.quantity, 'as needed');
     expect(items['Milk']!.quantity, '960 ml');
   });
