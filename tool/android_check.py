@@ -68,11 +68,12 @@ def tap(pattern, wait=20):
 
 
 def fill(index, value):
-    """Types in the n-th text box on screen."""
+    """Replaces the text in the n-th text box on screen."""
     boxes = [b for _, c, b in nodes() if "EditText" in c]
     x1, y1, x2, y2 = boxes[index]
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
     time.sleep(0.8)
+    adb("shell", "input", "keyevent", "123", *["67"] * 14)  # end, then delete
     adb("shell", "input", "text", value.replace(" ", "%s"))
     time.sleep(0.5)
 
@@ -105,8 +106,17 @@ def main():
     print("== Make a plan (FR-06, FR-07)")
     tap("^Make a plan")
     see("Tell me about")
+    fill(0, "2000")
+    hide_keyboard()
+    tap("^Create my week")
+    see("lowest budget that works")
+    shot("02_no_plan_fits")
+    tap("^OK$")
+    fill(0, "7500")
+    hide_keyboard()
     tap("^Create my week")
     see("21 meals")
+    time.sleep(5)  # the message at the bottom goes away
     shot("02_week")
 
     print("== Add a dish: errors first, then save (FR-01, validation)")
@@ -131,18 +141,26 @@ def main():
     hide_keyboard()
     tap("^Save dish")
     see("31 saved")
+    tap("^Shopping")
+    see("0 of .* bought")
+    tap("^Onion|^Tomatoes|^Roti")
+    see("1 of .* bought")
+    shot("12_shopping")
+    tap("^Dishes")
 
     print("== Search (FR-05), detail (FR-02), edit (FR-03)")
     fill(0, "lauki")
     hide_keyboard()
+    time.sleep(1)
+    shot("13_search")
     tap("Lauki chana")
     see("Rs 48")
     tap("^Edit dish")
     see("Save dish")
-    fill(1, "9")  # 48 -> 489
+    fill(1, "52")
     hide_keyboard()
     tap("^Save dish")
-    see("Rs 489|Rs 948")
+    see("Rs 52")
     shot("05_detail_edited")
 
     print("== Restart with no internet: everything must still be there (NFR-02)")
@@ -152,12 +170,14 @@ def main():
     print("  cold start:", re.findall(r"TotalTime: \d+", timing))
     see("21 meals", 60)
     shot("06_after_restart")
+    tap("^Shopping")
+    see("1 of .* bought")
     tap("^Dishes")
     see("31 saved")
     fill(0, "lauki")
     hide_keyboard()
     tap("Lauki chana")
-    see("Rs 489|Rs 948")
+    see("Rs 52")
 
     print("== Delete asks first (FR-04)")
     tap("^Delete dish")
