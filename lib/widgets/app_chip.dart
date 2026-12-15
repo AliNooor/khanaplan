@@ -84,6 +84,7 @@ class AppChip extends StatelessWidget {
     if (action == null) return pill; // Plain tag, not a button.
 
     return Semantics(
+      container: true, // Own area for screen readers, not the whole row around it
       button: true,
       label: onDelete != null ? 'Remove $label' : (count == null ? label : '$label $count'),
       selected: selected,
