@@ -123,7 +123,7 @@ def start():
 
 def save_evidence():
     """Phone log and the state of every app thread, to find out why it stopped."""
-    (OUT / "logcat.txt").write_text(adb("logcat", "-d", "-t", "4000"), encoding="utf-8")
+    (OUT / "logcat.txt").write_text(adb("logcat", "-d", "-b", "main,system,crash,events"), encoding="utf-8")
     pid = adb("shell", "pidof", APP).strip()
     adb("root")
     time.sleep(3)
@@ -145,6 +145,8 @@ def first_starts(count):
 
 
 def main():
+    adb("logcat", "-G", "16M")
+    print("== Phone:", adb("shell", "nproc").strip(), "processors, load", adb("shell", "cat", "/proc/loadavg").strip())
     print("== Install and first start")
     adb("uninstall", APP)
     print(adb("install", sys.argv[1]))
