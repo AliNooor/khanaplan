@@ -11,7 +11,13 @@ List<ShoppingGroup> buildShoppingList(WeekPlan plan, int familySize, Set<String>
       final units = totals.putIfAbsent(key, () => {});
       final parsed = _parse(item.amount);
       if (parsed == null) continue; // no number, so only the name is listed
-      units.update(parsed.$2, (v) => v + parsed.$1 * familySize, ifAbsent: () => parsed.$1 * familySize);
+      var (amount, unit) = parsed;
+      final pieceWeight = _pieceGrams[key];
+      if (unit.isEmpty && pieceWeight != null) {
+        amount *= pieceWeight;
+        unit = 'g';
+      }
+      units[unit] = (units[unit] ?? 0) + amount * familySize;
     }
   }
 
@@ -30,6 +36,9 @@ List<ShoppingGroup> buildShoppingList(WeekPlan plan, int familySize, Set<String>
       if (entry.value.isNotEmpty) ShoppingGroup(entry.key, entry.value),
   ];
 }
+
+/// Average weight of one piece. These are sold by kg, not by number.
+const _pieceGrams = {'onion': 110.0, 'tomatoes': 100.0, 'tomato': 100.0, 'potatoes': 150.0, 'potato': 150.0};
 
 /// "1/2" -> (0.5, ''), "1 cup" -> (240, ml), "0.5 kg" -> (500, g)
 (double, String)? _parse(String text) {
