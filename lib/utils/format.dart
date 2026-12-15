@@ -11,3 +11,12 @@ String groupThousands(int value) {
 
 /// 7500 -> "Rs 7,500"
 String formatRs(int value) => 'Rs ${groupThousands(value)}';
+
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// Monday 14 Dec -> "14–20 Dec", Monday 28 Dec -> "28 Dec–3 Jan"
+String formatWeek(DateTime monday) {
+  final sunday = DateTime(monday.year, monday.month, monday.day + 6);
+  final start = monday.month == sunday.month ? '${monday.day}' : '${monday.day} ${_months[monday.month - 1]}';
+  return '$start–${sunday.day} ${_months[sunday.month - 1]}';
+}
