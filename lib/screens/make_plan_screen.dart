@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
-import '../data/mock_data.dart';
+import '../models/dish.dart';
+import '../models/home_settings.dart';
+import '../services/planner.dart';
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../utils/validators.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_chip.dart';
 import '../widgets/circle_icon_button.dart';
@@ -15,7 +20,7 @@ import '../widgets/section_label.dart';
 import '../widgets/segmented_pills.dart';
 
 /// Pushed screen: the user tells the app about their home, then the app
-/// builds the week. Returns true to the Week screen when a plan is created.
+/// builds and saves the week. Home details are saved too.
 class MakePlanScreen extends StatefulWidget {
   const MakePlanScreen({super.key});
 
@@ -24,15 +29,14 @@ class MakePlanScreen extends StatefulWidget {
 }
 
 class _MakePlanScreenState extends State<MakePlanScreen> {
-  static const _goals = ['Lose', 'Keep', 'Gain'];
-  static const _goalKcal = [1700, 2000, 2400];
-
   final _formKey = GlobalKey<FormState>();
-  final _budget = TextEditingController(text: '${MockData.weeklyBudget}');
-  int _familySize = MockData.familySize;
-  int _goal = 1;
-  bool _maxTwice = true;
-  final List<String> _avoid = [...MockData.avoidFoods];
+  late final HomeSettings _start = context.read<AppState>().settings;
+  late final _budget = TextEditingController(text: '${_start.weeklyBudget}');
+  late int _familySize = _start.familySize;
+  late Goal _goal = _start.goal;
+  late bool _maxTwice = _start.maxTwice;
+  late final List<String> _avoid = [..._start.avoidFoods];
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -40,24 +44,66 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
     super.dispose();
   }
 
-  String? _validateBudget(String? value) {
-    final amount = int.tryParse(value ?? '');
-    if (amount == null) return 'Enter your weekly budget in rupees';
-    if (amount < 1000) return 'Budget must be at least Rs 1,000';
-    return null;
-  }
-
   Future<void> _addAvoid() async {
     final food = await showTextInputDialog(context, title: 'Food to avoid', hint: 'For example: Mutton');
-    if (food != null && !_avoid.contains(food)) setState(() => _avoid.add(food));
+    if (food == null || !mounted) return;
+    if (_avoid.any((f) => f.toLowerCase() == food.toLowerCase())) return;
+    setState(() => _avoid.add(food));
   }
 
-  void _create() {
-    if (!_formKey.currentState!.validate()) return;
-    // Shown before closing so the message stays on the Week screen.
-    showAppSnack(context, 'New week planned: 21 meals inside your budget');
-    Navigator.of(context).pop(true);
+  /// Saves the home details. Returns false when the form has an error.
+  Future<bool> _saveDetails() async {
+    if (!_formKey.currentState!.validate()) return false;
+    final state = context.read<AppState>();
+    return tryAction(
+      context,
+      () => state.saveSettings(state.settings.copyWith(
+        weeklyBudget: int.parse(_budget.text),
+        familySize: _familySize,
+        goal: _goal,
+        maxTwice: _maxTwice,
+        avoidFoods: _avoid,
+      )),
+    );
   }
+
+  Future<void> _saveOnly() async {
+    if (!await _saveDetails() || !mounted) return;
+    showAppSnack(context, 'Home details saved');
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _create() async {
+    if (!await _saveDetails() || !mounted) return;
+    setState(() => _busy = true);
+    PlanResult? result;
+    await tryAction(context, () async => result = await context.read<AppState>().createPlan());
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (result) {
+      case PlanReady():
+        // Shown before closing so the message stays on the Week screen.
+        showAppSnack(context, 'New week planned: 21 meals inside your budget');
+        Navigator.of(context).pop();
+      case BudgetTooLow(:final lowestBudget):
+        await _showNoPlan(
+          'No plan fits ${formatRs(int.parse(_budget.text))}',
+          'The lowest budget that works for $_familySize with your dishes is ${formatRs(lowestBudget)}. '
+              'Raise the budget, or add cheaper dishes.',
+        );
+      case NotEnoughDishes(:final type, :final have, :final need):
+        final meal = type.label.toLowerCase();
+        await _showNoPlan(
+          'Not enough $meal dishes',
+          'A full week needs at least $need $meal dishes you can eat, and you have $have. '
+              'Add more dishes, or remove a food to avoid.',
+        );
+      case null:
+        break; // tryAction already showed a message
+    }
+  }
+
+  Future<void> _showNoPlan(String title, String message) => showInfoDialog(context, title: title, message: message);
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +134,7 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
               hint: '7500',
               prefixIcon: LucideIcons.wallet,
               numeric: true,
-              validator: _validateBudget,
+              validator: Validators.budget,
             ),
             const SizedBox(height: AppSpacing.md),
             AppCard(
@@ -125,9 +171,9 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
             ),
             const SectionLabel('Goal'),
             SegmentedPills(
-              options: _goals,
-              selected: _goal,
-              onChanged: (i) => setState(() => _goal = i),
+              options: [for (final g in Goal.values) g.label],
+              selected: _goal.index,
+              onChanged: (i) => setState(() => _goal = Goal.values[i]),
             ),
             const SizedBox(height: AppSpacing.sm),
             AppCard(
@@ -136,7 +182,7 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
                   const Icon(LucideIcons.flame, size: 20, color: AppColors.primary),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text('${groupThousands(_goalKcal[_goal])} kcal a day', style: AppText.label),
+                    child: Text('${groupThousands(_goal.calories)} kcal a day', style: AppText.label),
                   ),
                   const AppChip(label: 'Auto', accent: true),
                 ],
@@ -146,8 +192,7 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
             Wrap(
               spacing: AppSpacing.sm,
               children: [
-                for (final food in _avoid)
-                  AppChip(label: food, onDelete: () => setState(() => _avoid.remove(food))),
+                for (final food in _avoid) AppChip(label: food, onDelete: () => setState(() => _avoid.remove(food))),
                 AppChip(label: 'Add', icon: LucideIcons.plus, accent: true, onTap: _addAvoid),
               ],
             ),
@@ -162,10 +207,12 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            PillButton(label: 'Create my week', icon: LucideIcons.sparkles, onPressed: _create),
+            PillButton(label: 'Create my week', icon: LucideIcons.sparkles, onPressed: _busy ? null : _create),
+            const SizedBox(height: AppSpacing.sm),
+            PillButton(label: 'Save details only', variant: PillVariant.outline, onPressed: _busy ? null : _saveOnly),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Uses your ${MockData.dishes.length} saved dishes',
+              'Uses your ${context.watch<AppState>().dishes.length} saved dishes',
               textAlign: TextAlign.center,
               style: AppText.caption,
             ),
