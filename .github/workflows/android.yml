@@ -26,7 +26,29 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build apk --release
+      - name: Reuse downloaded Android libraries
+        id: gradle
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-
+      - name: Build the APK (tries again when the library server is busy)
+        run: |
+          for wait in 120 240 0; do
+            flutter build apk --release && exit 0
+            sleep $wait
+          done
+          exit 1
+      - uses: actions/cache/save@v4
+        if: steps.gradle.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         with:
           name: khanaplan-apk
