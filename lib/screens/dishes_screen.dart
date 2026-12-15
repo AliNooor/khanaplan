@@ -128,6 +128,8 @@ class _DishesScreenState extends State<DishesScreen> {
                 },
                 style: AppText.body,
                 textInputAction: TextInputAction.search,
+                // Otherwise the keyboard opens again when the user comes back from a dish.
+                onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                 decoration: InputDecoration(
                   hintText: 'Search dishes',
                   prefixIcon: const Icon(LucideIcons.search, size: 20),

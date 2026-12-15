@@ -85,8 +85,12 @@ def fill(index, value):
     time.sleep(0.5)
 
 
+def keyboard_open():
+    return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
+
+
 def hide_keyboard():
-    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+    if keyboard_open():
         adb("shell", "input", "keyevent", "4")
         time.sleep(0.8)
 
@@ -198,6 +202,11 @@ def main():
     shot("07_delete_confirm")
     tap("^Delete$")
     see("30 saved")
+    time.sleep(2)
+    if keyboard_open():
+        shot("FAILED")
+        raise SystemExit("FAIL: the keyboard opened again after coming back from a dish")
+    print("  ok: keyboard stays closed after coming back")
 
     print("== Reminder (FR-08): deny, then allow")
     tap("^Settings")
