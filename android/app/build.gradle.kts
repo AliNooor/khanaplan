@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.alinoor.khanaplan"
-    compileSdk = flutter.compileSdkVersion
+    // The notification plugin needs Android 37 to compile (it still runs on older phones).
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
