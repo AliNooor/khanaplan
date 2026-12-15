@@ -43,8 +43,7 @@ class KpTopBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: Text(title),
       actions: [
-        for (final action in actions)
-          Padding(padding: const EdgeInsets.only(left: AppSpacing.sm), child: action),
+        for (final action in actions) Padding(padding: const EdgeInsets.only(left: AppSpacing.sm), child: action),
         const SizedBox(width: AppSpacing.sm + 2),
       ],
     );

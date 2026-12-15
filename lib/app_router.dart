@@ -13,16 +13,16 @@ class AppRoutes {
 
   static const home = '/'; // Start screen: Week tab
   static const makePlan = '/make-plan';
-  static const dishDetail = '/dish';
+  static const dishDetail = '/dish'; // Dish id argument
   static const dishForm = '/dish/form'; // Add (no argument) or Edit (Dish argument)
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case makePlan:
-        return MaterialPageRoute<bool>(settings: settings, builder: (_) => const MakePlanScreen());
+        return MaterialPageRoute<void>(settings: settings, builder: (_) => const MakePlanScreen());
       case dishDetail:
-        final dish = settings.arguments as Dish;
-        return MaterialPageRoute<void>(settings: settings, builder: (_) => DishDetailScreen(dish: dish));
+        final id = settings.arguments as int;
+        return MaterialPageRoute<void>(settings: settings, builder: (_) => DishDetailScreen(dishId: id));
       case dishForm:
         final dish = settings.arguments as Dish?;
         return MaterialPageRoute<void>(

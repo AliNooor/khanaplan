@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
+import '../state/app_state.dart';
+import '../widgets/empty_state.dart';
 import 'dishes_screen.dart';
 import 'settings_screen.dart';
 import 'shopping_screen.dart';
@@ -8,47 +11,55 @@ import 'week_screen.dart';
 
 /// The 4 main places on a bottom tab bar. Each tab keeps its state
 /// (IndexedStack). Android back on another tab returns to Week first.
-class HomeShell extends StatefulWidget {
+class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
-  @override
-  State<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends State<HomeShell> {
   static const _weekTab = 0;
   static const _settingsTab = 3;
 
-  int _index = _weekTab;
-
-  void _select(int index) => setState(() => _index = index);
-
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: _index == _weekTab,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _select(_weekTab);
-      },
-      child: Scaffold(
-        body: IndexedStack(
-          index: _index,
-          children: [
-            WeekScreen(onOpenReminder: () => _select(_settingsTab)),
-            const DishesScreen(),
-            const ShoppingScreen(),
-            const SettingsScreen(),
-          ],
+    final state = context.watch<AppState>();
+    if (state.loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (state.failed) {
+      return Scaffold(
+        body: EmptyState(
+          icon: LucideIcons.databaseZap,
+          title: 'Could not open your data',
+          message: 'Your dishes are stored on this device, but the file could not be opened.',
+          actionLabel: 'Try again',
+          onAction: state.load,
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _select,
-          destinations: const [
-            NavigationDestination(icon: Icon(LucideIcons.calendarDays), label: 'Week'),
-            NavigationDestination(icon: Icon(LucideIcons.utensils), label: 'Dishes'),
-            NavigationDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'Shopping'),
-            NavigationDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
-          ],
+      );
+    }
+
+    return ValueListenableBuilder<int>(
+      valueListenable: state.tab,
+      builder: (context, index, _) => PopScope(
+        canPop: index == _weekTab,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) state.tab.value = _weekTab;
+        },
+        child: Scaffold(
+          body: IndexedStack(
+            index: index,
+            children: [
+              WeekScreen(onOpenReminder: () => state.tab.value = _settingsTab),
+              const DishesScreen(),
+              const ShoppingScreen(),
+              const SettingsScreen(),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: index,
+            onDestinationSelected: (i) => state.tab.value = i,
+            destinations: const [
+              NavigationDestination(icon: Icon(LucideIcons.calendarDays), label: 'Week'),
+              NavigationDestination(icon: Icon(LucideIcons.utensils), label: 'Dishes'),
+              NavigationDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'Shopping'),
+              NavigationDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+            ],
+          ),
         ),
       ),
     );

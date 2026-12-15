@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../app_router.dart';
-import '../data/mock_data.dart';
 import '../models/dish.dart';
 import '../models/plan.dart';
+import '../services/planner.dart';
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/app_card.dart';
 import '../widgets/circle_icon_button.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/dish_tile.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/pill_button.dart';
 
-/// Tab 1 and start screen: this week's plan, money used and the day's meals.
+/// Tab 1 and start screen: the saved plan, money used and the day's meals.
 class WeekScreen extends StatefulWidget {
   const WeekScreen({super.key, required this.onOpenReminder});
 
@@ -24,122 +28,207 @@ class WeekScreen extends StatefulWidget {
 }
 
 class _WeekScreenState extends State<WeekScreen> {
-  final List<DayPlan> _plan = MockData.weekPlan();
-  int _selectedDay = MockData.todayIndex;
+  int? _planId;
+  int _selectedDay = 0;
 
-  Future<void> _openMakePlan() async {
-    final created = await Navigator.of(context).pushNamed(AppRoutes.makePlan);
-    if (!mounted || created != true) return;
-    setState(() => _selectedDay = 0); // A new plan starts on Monday.
+  /// A new plan opens on today, or on Monday when the week has not started.
+  void _selectDayFor(WeekPlan plan) {
+    if (plan.id == _planId) return;
+    _planId = plan.id;
+    final now = DateTime.now();
+    final today = plan.days.indexWhere((d) => DateUtils.isSameDay(d.date, now));
+    _selectedDay = today < 0 ? 0 : today;
   }
 
-  Future<void> _swapMeal(int mealIndex) async {
-    final current = _plan[_selectedDay].meals[mealIndex];
-    final options = MockData.dishes
-        .where((d) => d.mealType == current.mealType && d.id != current.id)
-        .toList();
+  void _openMakePlan() => Navigator.of(context).pushNamed(AppRoutes.makePlan);
 
+  Future<void> _swapMeal(MealType type, Dish? current) async {
+    final state = context.read<AppState>();
     final picked = await showModalBottomSheet<Dish>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _SwapSheet(current: current, options: options),
+      builder: (context) => _SwapSheet(
+        type: type,
+        current: current,
+        options: state.swapOptions(type, current),
+        familySize: state.settings.familySize,
+      ),
     );
     if (!mounted || picked == null) return;
-    setState(() => _plan[_selectedDay].meals[mealIndex] = picked);
-    showAppSnack(context, '${current.name} swapped for ${picked.name}');
+    final saved = await tryAction(context, () => state.setMeal(_selectedDay, picked));
+    if (!mounted || !saved) return;
+    showAppSnack(context, current == null ? '${picked.name} added' : '${current.name} swapped for ${picked.name}');
+  }
+
+  String _weekTitle(DateTime weekStart) {
+    final thisWeek = planWeekStart(DateTime.now().subtract(Duration(days: DateTime.now().weekday - 1)));
+    if (DateUtils.isSameDay(weekStart, thisWeek)) return 'This week ';
+    return weekStart.isAfter(thisWeek) ? 'Next week ' : 'Last plan ';
   }
 
   @override
   Widget build(BuildContext context) {
-    final day = _plan[_selectedDay];
-    final used = MockData.planTotal(_plan);
+    final state = context.watch<AppState>();
+    final plan = state.plan;
+    if (plan != null) _selectDayFor(plan);
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 12, AppSpacing.screen, AppSpacing.lg),
+      child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Salam, ${MockData.userName}', style: AppText.caption),
-                    const SizedBox(height: 2),
-                    Text.rich(
-                      TextSpan(
-                        text: 'This week ',
-                        children: [
-                          TextSpan(
-                            text: MockData.weekLabel,
-                            style: AppText.h1.copyWith(color: AppColors.gray, fontWeight: FontWeight.w400),
-                          ),
-                        ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 12, AppSpacing.screen, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Salam', style: AppText.caption),
+                      const SizedBox(height: 2),
+                      Text.rich(
+                        TextSpan(
+                          text: plan == null ? 'This week' : _weekTitle(plan.weekStart),
+                          children: [
+                            if (plan != null)
+                              TextSpan(
+                                text: formatWeek(plan.weekStart),
+                                style: AppText.h1.copyWith(color: AppColors.gray, fontWeight: FontWeight.w400),
+                              ),
+                          ],
+                        ),
+                        style: AppText.h1,
                       ),
-                      style: AppText.h1,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              CircleIconButton(
-                icon: LucideIcons.bell,
-                tooltip: 'Reminder settings',
-                onPressed: widget.onOpenReminder,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _BudgetCard(used: used, budget: MockData.weeklyBudget),
-          const SizedBox(height: AppSpacing.md),
-          _DayChips(
-            days: MockData.days,
-            selected: _selectedDay,
-            onSelected: (i) => setState(() => _selectedDay = i),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: Text(day.day.name, style: AppText.h2)),
-              Text(
-                '${groupThousands(day.calories)} kcal · ${day.protein} g protein',
-                style: AppText.caption,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (var i = 0; i < day.meals.length; i++) ...[
-            DishTile(
-              dish: day.meals[i],
-              subtitle: '${day.meals[i].mealType.label} · ${day.meals[i].calories} kcal',
-              price: formatRs(day.meals[i].price * MockData.familySize),
-              trailing: CircleIconButton(
-                icon: LucideIcons.arrowLeftRight,
-                tooltip: 'Swap ${day.meals[i].mealType.label.toLowerCase()}',
-                background: AppColors.background,
-                color: AppColors.primary,
-                onPressed: () => _swapMeal(i),
-              ),
+                CircleIconButton(
+                  icon: LucideIcons.bell,
+                  tooltip: 'Reminder settings',
+                  onPressed: widget.onOpenReminder,
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.cardGap),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          PillButton(
-            label: 'Make new plan',
-            icon: LucideIcons.sparkles,
-            onPressed: _openMakePlan,
+          ),
+          Expanded(
+            child: plan == null
+                ? EmptyState(
+                    icon: LucideIcons.calendarPlus,
+                    title: 'No plan yet',
+                    message: 'Set your budget and KhanaPlan picks 21 meals from your saved dishes.',
+                    actionLabel: 'Make a plan',
+                    onAction: _openMakePlan,
+                  )
+                : _buildPlan(state, plan),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPlan(AppState state, WeekPlan plan) {
+    final day = plan.days[_selectedDay];
+    final family = state.settings.familySize;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.lg),
+      children: [
+        _BudgetCard(
+          used: state.planCost,
+          budget: state.settings.weeklyBudget,
+          familySize: family,
+          mealCount: plan.mealCount,
+          averageCalories: plan.averageCalories,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _DayChips(
+          days: plan.days,
+          selected: _selectedDay,
+          onSelected: (i) => setState(() => _selectedDay = i),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: Text(day.name, style: AppText.h2)),
+            Text('${groupThousands(day.calories)} kcal · ${day.protein} g protein', style: AppText.caption),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        for (final MapEntry(key: type, value: dish) in day.meals.entries) ...[
+          if (dish == null)
+            _EmptyMeal(type: type, onTap: () => _swapMeal(type, null))
+          else
+            DishTile(
+              dish: dish,
+              subtitle: '${type.label} · ${dish.calories} kcal',
+              price: formatRs(dish.price * family),
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.dishDetail, arguments: dish.id),
+              trailing: CircleIconButton(
+                icon: LucideIcons.arrowLeftRight,
+                tooltip: 'Swap ${type.label.toLowerCase()}',
+                background: AppColors.background,
+                color: AppColors.primary,
+                onPressed: () => _swapMeal(type, dish),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.cardGap),
+        ],
+        const SizedBox(height: AppSpacing.sm),
+        PillButton(label: 'Make new plan', icon: LucideIcons.sparkles, onPressed: _openMakePlan),
+      ],
+    );
+  }
+}
+
+/// Shown when the planned dish was deleted: tap to choose another one.
+class _EmptyMeal extends StatelessWidget {
+  const _EmptyMeal({required this.type, required this.onTap});
+
+  final MealType type;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.touch),
+        child: Row(
+          children: [
+            MealAvatar(type: type),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('No ${type.label.toLowerCase()}', style: AppText.label.copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text('Tap to choose a dish', style: AppText.caption),
+                ],
+              ),
+            ),
+            const Icon(LucideIcons.plus, color: AppColors.primary),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _BudgetCard extends StatelessWidget {
-  const _BudgetCard({required this.used, required this.budget});
+  const _BudgetCard({
+    required this.used,
+    required this.budget,
+    required this.familySize,
+    required this.mealCount,
+    required this.averageCalories,
+  });
 
   final int used;
   final int budget;
+  final int familySize;
+  final int mealCount;
+  final int averageCalories;
 
   @override
   Widget build(BuildContext context) {
@@ -154,11 +243,11 @@ class _BudgetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              _WhitePill(icon: LucideIcons.users, text: 'Family of ${MockData.familySize}'),
-              Spacer(),
-              _WhitePill(text: '21 meals'),
+              _WhitePill(icon: LucideIcons.users, text: 'Family of $familySize'),
+              const Spacer(),
+              _WhitePill(text: '$mealCount meals'),
             ],
           ),
           const SizedBox(height: 12),
@@ -187,8 +276,8 @@ class _BudgetCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             over
-                ? '${formatRs(used - budget)} over budget.'
-                : '${formatRs(budget - used)} left. All rules met.',
+                ? '${formatRs(used - budget)} over budget. Swap a meal or make a new plan.'
+                : '${formatRs(budget - used)} left · about ${groupThousands(averageCalories)} kcal a day each',
             style: white,
           ),
         ],
@@ -225,7 +314,7 @@ class _WhitePill extends StatelessWidget {
 class _DayChips extends StatelessWidget {
   const _DayChips({required this.days, required this.selected, required this.onSelected});
 
-  final List<DayInfo> days;
+  final List<DayPlan> days;
   final int selected;
   final ValueChanged<int> onSelected;
 
@@ -261,7 +350,7 @@ class _DayChips extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${days[i].date}',
+                            '${days[i].date.day}',
                             style: AppText.label.copyWith(
                               fontWeight: FontWeight.w600,
                               color: i == selected ? Colors.white : AppColors.ink,
@@ -282,10 +371,12 @@ class _DayChips extends StatelessWidget {
 
 /// Small bottom sheet to change one meal for another dish of the same type.
 class _SwapSheet extends StatelessWidget {
-  const _SwapSheet({required this.current, required this.options});
+  const _SwapSheet({required this.type, required this.current, required this.options, required this.familySize});
 
-  final Dish current;
+  final MealType type;
+  final Dish? current; // null when the meal is empty
   final List<Dish> options;
+  final int familySize;
 
   @override
   Widget build(BuildContext context) {
@@ -298,9 +389,16 @@ class _SwapSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Swap ${current.mealType.label.toLowerCase()}', style: AppText.h2),
+              Text('${current == null ? 'Choose' : 'Swap'} ${type.label.toLowerCase()}', style: AppText.h2),
               const SizedBox(height: 4),
-              Text('Now: ${current.fullName}', style: AppText.caption),
+              Text(
+                options.isEmpty
+                    ? 'No other dish fits. Add a ${type.label.toLowerCase()} dish first.'
+                    : current == null
+                        ? 'Price is for your whole family'
+                        : 'Now: ${current!.fullName}',
+                style: AppText.caption,
+              ),
               const SizedBox(height: AppSpacing.md),
               Flexible(
                 child: ListView.separated(
@@ -309,7 +407,7 @@ class _SwapSheet extends StatelessWidget {
                   separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.cardGap),
                   itemBuilder: (context, i) {
                     final dish = options[i];
-                    final diff = (dish.price - current.price) * MockData.familySize;
+                    final diff = (dish.price - (current?.price ?? 0)) * familySize;
                     return DishTile(
                       dish: dish,
                       subtitle: '${dish.calories} kcal · ${dish.protein} g protein',
