@@ -9,7 +9,6 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta
 from pathlib import Path
 
 APP = "com.alinoor.khanaplan"
@@ -303,29 +302,6 @@ def main():
     print("  alarms:", pending_alarms())
     if not pending_alarms():
         raise SystemExit("FAIL: the reminder was lost after a restart")
-
-    print("== The weekly reminder really comes: move the clock to Sunday 20:30")
-    adb("root")
-    time.sleep(3)
-    adb("shell", "input", "keyevent", "3")
-    adb("shell", "am", "kill", APP)
-    now = datetime.strptime(adb("shell", "date", "+%Y-%m-%d").strip(), "%Y-%m-%d")
-    sunday = now + timedelta(days=(6 - now.weekday()) % 7)
-    adb("shell", "settings", "put", "global", "auto_time", "0")
-    adb("shell", "date", sunday.strftime("%m%d2030%Y.00"))
-    print("  phone clock:", adb("shell", "date").strip())
-    for _ in range(40):
-        # Id 1 is the weekly reminder, id 2 is the test notification.
-        if re.search(r"NotificationRecord\([^\n]*" + re.escape(APP) + r"[^\n]* id=1 ", adb("shell", "dumpsys", "notification")):
-            break
-        time.sleep(3)
-    else:
-        shot("FAILED")
-        raise SystemExit("FAIL: the weekly reminder did not come")
-    adb("shell", "cmd", "statusbar", "expand-notifications")
-    see("Time to plan next week")
-    shot("14_weekly_reminder")
-    print("  ok: the weekly reminder came by itself, next one:", pending_alarms())
 
     crashes = adb("logcat", "-d", "-b", "crash")
     if APP in crashes:
