@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:khanaplan/screens/dish_form_screen.dart';
 import 'package:khanaplan/theme/app_theme.dart';
+import 'package:khanaplan/widgets/app_card.dart';
+import 'package:khanaplan/widgets/settings_tile.dart';
 
 void main() {
   // Load the bundled fonts before the test, so none arrives late.
@@ -42,6 +44,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lauki 250 g'), findsOneWidget);
     expect(find.text('Add at least 1 ingredient'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('each settings row is one separate item for screen readers', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
+      home: Scaffold(
+        body: AppCard(
+          child: Column(children: [
+            SettingsTile(
+              icon: Icons.alarm,
+              title: 'Remind me to plan',
+              onTap: () => taps++,
+              trailing: Switch(value: false, onChanged: (_) => taps++),
+            ),
+            const SettingsTile(icon: Icons.today, title: 'Day', value: 'Sunday', enabled: false),
+          ]),
+        ),
+      ),
+    ));
+    expect(find.bySemanticsLabel('Remind me to plan'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Remind me to plan'));
+    expect(taps, 1);
     semantics.dispose();
   });
 }
