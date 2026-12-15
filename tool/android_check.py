@@ -38,6 +38,16 @@ def nodes():
         box = tuple(map(int, re.findall(r"-?\d+", n.get("bounds", ""))))
         text = " ".join(filter(None, [n.get("text"), n.get("content-desc"), n.get("hint")]))
         found.append((text, n.get("class", ""), box))
+    frozen = [t for t, _, _ in found if "isn't responding" in t]
+    if frozen and "KhanaPlan" in frozen[0]:
+        raise SystemExit("FAIL: " + frozen[0])
+    if frozen:  # another app on the slow emulator, its message covers our screen
+        print("  note:", frozen[0])
+        for text, _, (x1, y1, x2, y2) in found:
+            if text == "Wait":
+                adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+                time.sleep(2)
+        return []
     return found
 
 
