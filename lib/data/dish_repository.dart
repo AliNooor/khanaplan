@@ -75,13 +75,16 @@ class DishRepository {
   Future<void> deleteAll() => _db.delete('dishes');
 
   /// Adds the sample dishes, or puts back their first values if they exist.
-  /// Dishes the user added are not touched.
-  Future<void> loadSamples(List<Dish> samples) => _db.transaction((txn) async {
+  /// Dishes the user added are not touched. With [onlyMissing] the samples
+  /// that are still saved keep the user's changes.
+  Future<void> loadSamples(List<Dish> samples, {bool onlyMissing = false}) => _db.transaction((txn) async {
         for (var i = 0; i < samples.length; i++) {
           final found = await txn.query('dishes', columns: ['id'], where: 'sample_no = ?', whereArgs: [i]);
           final int id;
           if (found.isEmpty) {
             id = await txn.insert('dishes', {..._toRow(samples[i]), 'sample_no': i});
+          } else if (onlyMissing) {
+            continue;
           } else {
             id = found.first['id'] as int;
             await txn.update('dishes', _toRow(samples[i]), where: 'id = ?', whereArgs: [id]);
@@ -91,6 +94,10 @@ class DishRepository {
           await _replaceIngredients(txn, id, samples[i].ingredients);
         }
       });
+
+  /// How many sample dishes are saved right now.
+  Future<int> countSamples() async =>
+      (await _db.query('dishes', columns: ['id'], where: 'sample_no IS NOT NULL')).length;
 
   Future<void> _replaceIngredients(Transaction txn, int dishId, List<Ingredient> items) async {
     await txn.delete('ingredients', where: 'dish_id = ?', whereArgs: [dishId]);

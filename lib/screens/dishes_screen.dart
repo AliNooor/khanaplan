@@ -9,6 +9,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/app_chip.dart';
+import '../widgets/dialogs.dart';
 import '../widgets/dish_tile.dart';
 import '../widgets/empty_state.dart';
 
@@ -45,9 +46,14 @@ class _DishesScreenState extends State<DishesScreen> {
   /// so only the answer to the newest one is shown.
   Future<void> _refresh() async {
     final request = ++_request;
-    final found = await context.read<AppState>().findDishes(query: _search.text, type: _filter, sort: _sort);
+    List<Dish>? found;
+    await tryAction(
+      context,
+      () async => found = await context.read<AppState>().findDishes(query: _search.text, type: _filter, sort: _sort),
+      error: 'Could not read your dishes. Please try again.',
+    );
     if (!mounted || request != _request) return;
-    setState(() => _visible = found);
+    setState(() => _visible = found ?? _visible ?? const []);
   }
 
   void _setFilter(MealType? type) {
@@ -186,14 +192,14 @@ class _DishesScreenState extends State<DishesScreen> {
             ),
             Expanded(
               child: dishes == null
-                  ? const SizedBox.shrink()
+                  ? const Center(child: CircularProgressIndicator())
                   : all.isEmpty
                       ? EmptyState(
                           icon: LucideIcons.utensils,
                           title: 'No dishes saved',
                           message: 'Add your own dish with the + button, or start with the sample dishes.',
                           actionLabel: 'Load sample dishes',
-                          onAction: state.loadSampleDishes,
+                          onAction: () => tryAction(context, state.loadSampleDishes),
                         )
                       : dishes.isEmpty
                           ? EmptyState(

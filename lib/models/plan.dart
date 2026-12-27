@@ -30,6 +30,10 @@ class WeekPlan {
   int get pricePerPerson => days.fold(0, (sum, d) => sum + d.pricePerPerson);
   int get averageCalories => (days.fold(0, (sum, d) => sum + d.calories) / days.length).round();
 
+  /// True from the Monday after the planned week.
+  bool isOver(DateTime today) => !DateTime(today.year, today.month, today.day)
+      .isBefore(DateTime(weekStart.year, weekStart.month, weekStart.day + 7));
+
   int timesUsed(int? dishId) => days.fold(0, (sum, d) => sum + d.dishes.where((m) => m.id == dishId).length);
 
   /// For example: ["Monday dinner", "Thursday dinner"].
