@@ -74,6 +74,9 @@ def main():
     time.sleep(2)
     adb("shell", "am", "kill", APP)
     time.sleep(2)
+    adb("shell", "input", "swipe", "540", "2000", "540", "600", "300")  # list of apps, to see the icon
+    time.sleep(3)
+    shot("22_app_icon")
     print("  app closed:", not adb("shell", "pidof", APP).strip())
     end = time.time() + 14 * 60  # Android may show it some minutes later to save battery
     while time.time() < end:
