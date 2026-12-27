@@ -303,14 +303,65 @@ def main():
     if not pending_alarms():
         raise SystemExit("FAIL: the reminder was lost after a restart")
 
-    crashes = adb("logcat", "-d", "-b", "crash")
-    if APP in crashes:
-        raise SystemExit("FAIL: the app crashed\n" + crashes)
+    print("== Unsaved changes, copy the shopping list, clear the plan")
+    tap("^Dishes")
+    tap("^Add dish")
+    fill(0, "Half typed")
+    hide_keyboard()
+    tap("^Close")
+    see("Leave without saving")
+    shot("14_unsaved")
+    tap("^Leave$")
+    tap("^Shopping")
+    tap("^Copy list")
+    see("List copied")
+    tap("^Week")
+    for _ in range(4):
+        if find("^Clear this plan", 2):
+            break
+        scroll_down()
+    time.sleep(5)  # the message at the bottom goes away
+    tap("^Clear this plan")
+    see("Your dishes and settings stay")
+    shot("15_clear_plan")
+    tap("^Clear plan$")
+    see("No plan yet")
+    tap("^Shopping")
+    see("No shopping list yet")
+    shot("16_empty_shopping")
+
+    print("== Delete all data: the app says what to do next")
+    tap("^Settings")
+    for _ in range(4):
+        if find("^Delete all data", 2):
+            break
+        scroll_down()
+    tap("^Delete all data")
+    tap("^Delete all$")
+    see("All data deleted")
+    tap("^Week")
+    see("No dishes saved")
+    shot("17_no_dishes")
+    tap("^Load sample dishes")
+    see("No plan yet")
+
+    no_crashes()
     print("ALL ANDROID CHECKS PASSED")
 
 
-try:
-    main()
-except BaseException:
-    save_evidence()
-    raise
+def no_crashes():
+    crashes = adb("logcat", "-d", "-b", "crash")
+    if APP in crashes:
+        raise SystemExit("FAIL: the app crashed\n" + crashes)
+
+
+def run(check):
+    try:
+        check()
+    except BaseException:
+        save_evidence()
+        raise
+
+
+if __name__ == "__main__":
+    run(main)

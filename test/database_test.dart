@@ -149,6 +149,23 @@ void main() {
     expect(state.settings.weeklyBudget, 7500);
   });
 
+  test('missing samples come back without changing edited prices', () async {
+    final state = AppState(openDatabase: () async => db);
+    await state.load();
+    final halwa = state.dishes.first;
+    final edited = Dish(
+      id: halwa.id, name: halwa.name, side: halwa.side, mealType: halwa.mealType, price: 321, //
+      calories: halwa.calories, protein: halwa.protein, vegetarian: halwa.vegetarian, ingredients: halwa.ingredients,
+    );
+    await state.saveDish(edited);
+    await state.deleteDish(state.dishes.firstWhere((d) => d.id != halwa.id).id!);
+    expect(await state.hasMissingSamples(), isTrue);
+    await state.addMissingSamples();
+    expect(state.dishes.length, sampleDishes.length);
+    expect(await state.hasMissingSamples(), isFalse);
+    expect(state.dishById(halwa.id!)!.price, 321);
+  });
+
   test('a database that cannot open shows an error, not a crash', () async {
     final state = AppState(openDatabase: () async => throw const FileSystemException('disk full'));
     await state.load();
