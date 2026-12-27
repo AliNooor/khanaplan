@@ -4,28 +4,34 @@ A phone app that plans a week of healthy Pakistani home meals inside your grocer
 
 - **Course:** Mobile Application Development
 - **Group:** Solo. Ali Noor Awan (B24S0790CS044)
-- **Stage:** Assignment 3, data and functionality. The app now works with a real SQLite database, and all data stays after the app is closed.
+- **Version:** 1.0 (Assignment 4, final delivery)
+- **Download the Android app:** [latest release](https://github.com/AliNooor/khanaplan/releases/latest)
 
-## Features
+## Final features
 
-| Requirement | Feature | Status |
-|---|---|---|
-| FR-01 to FR-04 | Add, view, edit and delete dishes (delete asks first) | Done |
-| FR-05 | Search by name, filter by meal type, sort by price or protein | Done |
-| FR-06 | Weekly budget, family size, goal and foods to avoid | Done |
-| FR-07 | Planner: 21 meals inside the budget, no dish more than 2 times | Done |
-| FR-08 | Weekly local notification on a chosen day and time | Done |
-| FR-09 | Shopping list made from the plan, with ticks | Done (planned for A4) |
-| FR-10 | Swap one meal | Done (planned for A4) |
-| FR-11 | Message with the lowest budget that works | Done (planned for A4) |
-| FR-12 | Cloud backup | Not started (Could) |
+| Requirement | Feature | Priority | Status |
+|---|---|---|---|
+| FR-01 to FR-04 | Add, view, edit and delete dishes. Delete asks first, and unsaved changes are not lost by mistake | Must | Done |
+| FR-05 | Search by name, filter by meal type, sort by price or protein | Must | Done |
+| FR-06 | Weekly budget, family size, goal and foods to avoid | Must | Done |
+| FR-07 | Planner: 21 meals inside the budget, no dish more than 2 times | Must | Done |
+| FR-08 | Weekly notification on a chosen day and time | Must | Done |
+| FR-09 | Shopping list made from the plan, with ticks. The list can be copied to WhatsApp | Should | Done |
+| FR-10 | Swap one meal, with Undo | Should | Done |
+| FR-11 | Message with the lowest budget that works, and a button to use it | Should | Done |
+| FR-12 | Cloud backup | Could | Not done |
 
-## Tech stack
+New in version 1.0: clear only the week plan, load missing sample dishes from the error message, notes on the Week
+screen (week is over, empty meals, foods to avoid), Undo after a swap, copy the shopping list, a question before
+unsaved changes are lost, the date of the next reminder, and an own app icon.
 
-Flutter 3.50 (Material 3), Dart 3.14, SQLite (`sqflite`), `provider`, `flutter_local_notifications` with `timezone`,
-`lucide_icons_flutter`, and the Inter font (bundled, so the app needs no internet).
+## Install the app on an Android phone
 
-## Setup
+1. Open the [latest release](https://github.com/AliNooor/khanaplan/releases/latest) on the phone and download the APK.
+2. Open the file and allow the installation from this source when Android asks.
+3. If an older KhanaPlan is installed and Android refuses, uninstall the old one first (this deletes its data).
+
+## Setup for developers
 
 1. Install Flutter (stable): https://docs.flutter.dev/get-started/install
 2. Get the code and the packages:
@@ -42,8 +48,11 @@ flutter pub get
 flutter run
 ```
 
-**No Android SDK?** Every push builds an APK on GitHub. Open the newest green run in the
-[Actions tab](https://github.com/AliNooor/khanaplan/actions), download `khanaplan-apk` and install it on a phone.
+4. Build the release APK (saved in `build/app/outputs/flutter-apk/`):
+
+```bash
+flutter build apk --release
+```
 
 **In a browser:**
 
@@ -53,8 +62,12 @@ flutter run -d web-server --web-port 8080
 
 Then open http://localhost:8080 in Chrome. Use this and not `flutter run -d chrome`, because that one opens a
 temporary Chrome profile that forgets all data when it closes. Keep the same port, because the browser saves
-data per address. In a browser the weekly reminder only works while the app
-is open; on Android the phone keeps it scheduled when the app is closed.
+data per address.
+
+## Tech stack
+
+Flutter 3.50 (Material 3), Dart 3.14, SQLite (`sqflite`), `provider`, `flutter_local_notifications` with `timezone`,
+`lucide_icons_flutter`, and the Inter font (bundled, so the app needs no internet).
 
 ## Database
 
@@ -85,8 +98,8 @@ lib/
   screens/               The 7 screens and the tab shell
   widgets/               Shared components
   theme/, utils/         Style guide, rupee and date format, form checks
-test/                    Unit and database tests
-tool/android_check.py    Full check of the app on an Android emulator
+test/                    Unit, database and screen tests
+tool/                    Checks that run the real APK on an Android emulator
 ```
 
 ## Tests
@@ -95,10 +108,24 @@ tool/android_check.py    Full check of the app on an Android emulator
 flutter test
 ```
 
-23 tests: database CRUD, search, filter and sort, data after reopening, planner rules, reminder dates, shopping
-list, form checks and the dish form and settings rows. GitHub Actions also installs the APK on an Android 14 emulator (Pixel 7) and runs
-`tool/android_check.py`, which adds, edits and deletes a dish, restarts the app in airplane mode, denies and
-allows notifications, and taps the notification.
+34 tests: 13 for the logic (planner rules, reminder dates, shopping amounts, form checks), 10 for the database and 11
+for the screens (empty and error screens, clear plan, swap and undo, copy list, unsaved changes).
+
+After every push GitHub Actions builds the APK, installs it on Android 14 emulators (Pixel 7) and runs:
+
+- `tool/android_check.py`: plan, add, edit, search and delete a dish, restart in airplane mode, notification denied,
+  allowed and tapped, clear plan, delete all data.
+- `tool/reminder_check.py`: restarts the phone and waits for the real weekly reminder.
+
+## Known limitations
+
+- Prices and calories of the sample dishes are estimates. Edit them to match your shop.
+- There is no cloud backup, so uninstalling the app deletes the data.
+- The APK is signed with a test key, so a newer build may not install over an older one.
+- Android may show the weekly reminder some minutes late to save battery.
+- In a browser the weekly reminder only works while the app is open.
+- Tested on an Android 14 emulator and in Chrome, not on a real phone yet. There is no iPhone version.
+- English only, and no dark mode.
 
 ## Screens
 
