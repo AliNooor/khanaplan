@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:khanaplan/data/app_database.dart';
 import 'package:khanaplan/main.dart';
 import 'package:khanaplan/models/dish.dart';
-import 'package:khanaplan/models/home_settings.dart';
 import 'package:khanaplan/screens/dish_form_screen.dart';
 import 'package:khanaplan/state/app_state.dart';
 import 'package:khanaplan/theme/app_theme.dart';

@@ -40,7 +40,7 @@ class DishTile extends StatelessWidget {
                 children: [
                   Text(
                     dish.fullName,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.label.copyWith(fontWeight: FontWeight.w600),
                   ),
