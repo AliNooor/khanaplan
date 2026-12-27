@@ -131,22 +131,27 @@ class _WeekScreenState extends State<WeekScreen> {
                     children: [
                       Text('Salam', style: AppText.caption),
                       const SizedBox(height: 2),
-                      Text.rich(
-                        TextSpan(
-                          text: plan == null ? 'This week' : _weekTitle(plan.weekStart),
-                          children: [
-                            if (plan != null)
-                              TextSpan(
-                                text: formatWeek(plan.weekStart),
-                                style: AppText.h1.copyWith(color: AppColors.gray, fontWeight: FontWeight.w400),
-                              ),
-                          ],
+                      // One line also for "28 Dec–3 Jan": the text gets a bit smaller.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text.rich(
+                          TextSpan(
+                            text: plan == null ? 'This week' : _weekTitle(plan.weekStart),
+                            children: [
+                              if (plan != null)
+                                TextSpan(
+                                  text: formatWeek(plan.weekStart),
+                                  style: AppText.h1.copyWith(color: AppColors.gray, fontWeight: FontWeight.w400),
+                                ),
+                            ],
+                          ),
+                          style: AppText.h1,
                         ),
-                        style: AppText.h1,
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
                 CircleIconButton(
                   icon: LucideIcons.bell,
                   tooltip: 'Reminder settings',

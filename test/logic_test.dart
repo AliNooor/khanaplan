@@ -108,7 +108,8 @@ void main() {
         MealType.lunch: dish('A', const [Ingredient('Rice', '150 g'), Ingredient('Onion', '1/2'), Ingredient('Salt')]),
       }),
       DayPlan(date: DateTime(2026, 12, 15), meals: {
-        MealType.lunch: dish('B', const [Ingredient('rice', '0.2 kg'), Ingredient('Onion', '1'), Ingredient('Milk', '1 cup')]),
+        MealType.lunch:
+            dish('B', const [Ingredient('rice', '0.2 kg'), Ingredient('Onion', '1'), Ingredient('Milk', '1 cup')]),
       }),
     ]);
     final items = {
@@ -138,6 +139,13 @@ void main() {
     expect(Validators.protein('0'), isNull);
     expect(Validators.budget('999'), 'Budget must be at least Rs 1,000');
     expect(Validators.budget('7500'), isNull);
+  });
+
+  test('a plan is over from the next Monday', () {
+    final plan = WeekPlan(id: 1, weekStart: DateTime(2026, 12, 28), days: const []);
+    expect(plan.isOver(DateTime(2027, 1, 3, 23, 59)), isFalse, reason: 'Sunday is still in the week');
+    expect(plan.isOver(DateTime(2027, 1, 4)), isTrue);
+    expect(plan.isOver(DateTime(2026, 12, 27)), isFalse, reason: 'the week has not started');
   });
 
   test('rupees and week labels', () {
