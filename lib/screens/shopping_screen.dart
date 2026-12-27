@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../app_router.dart';
 import '../models/plan.dart';
+import '../services/shopping_builder.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/app_card.dart';
+import '../widgets/circle_icon_button.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/stat_tile.dart';
@@ -15,6 +18,15 @@ import '../widgets/stat_tile.dart';
 /// Tab 3: shopping list made from the plan. The user ticks items in the market.
 class ShoppingScreen extends StatelessWidget {
   const ShoppingScreen({super.key});
+
+  Future<void> _copy(BuildContext context, List<ShoppingGroup> groups) async {
+    final copied = await tryAction(
+      context,
+      () => Clipboard.setData(ClipboardData(text: shoppingListText(groups))),
+      error: 'Could not copy the list.',
+    );
+    if (copied && context.mounted) showAppSnack(context, 'List copied. You can paste it in WhatsApp.');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,17 +49,28 @@ class ShoppingScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 12, AppSpacing.screen, AppSpacing.lg),
               children: [
-                Text.rich(
-                  TextSpan(
-                    text: 'Shopping ',
-                    children: [
-                      TextSpan(
-                        text: 'list',
-                        style: AppText.h1.copyWith(color: AppColors.gray, fontWeight: FontWeight.w400),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: 'Shopping ',
+                          children: [
+                            TextSpan(
+                              text: 'list',
+                              style: AppText.h1.copyWith(color: AppColors.gray, fontWeight: FontWeight.w400),
+                            ),
+                          ],
+                        ),
+                        style: AppText.h1,
                       ),
-                    ],
-                  ),
-                  style: AppText.h1,
+                    ),
+                    CircleIconButton(
+                      icon: LucideIcons.copy,
+                      tooltip: 'Copy list',
+                      onPressed: bought == all.length ? null : () => _copy(context, groups),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Row(
@@ -65,7 +88,10 @@ class ShoppingScreen extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text('$bought of ${all.length} bought', style: AppText.label),
+                            child: Text(
+                              bought == all.length ? 'Everything is bought' : '$bought of ${all.length} bought',
+                              style: AppText.label,
+                            ),
                           ),
                           TextButton(
                             onPressed: bought == 0 ? null : () => tryAction(context, state.clearBought),

@@ -90,7 +90,7 @@ Future<String?> showTextInputDialog(
 void showAppSnack(BuildContext context, String message, {SnackBarAction? action}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message), action: action));
+    ..showSnackBar(SnackBar(content: Text(message), action: action, persist: false));
 }
 
 /// Runs a database action. If it fails the user sees a message instead of a

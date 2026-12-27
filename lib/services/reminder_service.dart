@@ -133,9 +133,6 @@ class ReminderService {
         return ReminderResult.ok;
       });
 
-  /// Number of reminders waiting on the phone (used by the Android test).
-  Future<int> pendingCount() async => (await _plugin.pendingNotificationRequests()).length;
-
   Future<ReminderResult> _guard(Future<ReminderResult> Function() action) async {
     if (!_ready) return ReminderResult.unavailable;
     try {

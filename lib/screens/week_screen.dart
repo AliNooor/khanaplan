@@ -85,9 +85,25 @@ class _WeekScreenState extends State<WeekScreen> {
       ),
     );
     if (!mounted || picked == null) return;
-    final saved = await tryAction(context, () => state.setMeal(_selectedDay, picked));
+    final day = _selectedDay;
+    final planId = state.plan?.id;
+    final saved = await tryAction(context, () => state.setMeal(day, picked));
     if (!mounted || !saved) return;
-    showAppSnack(context, current == null ? '${picked.name} added' : '${current.name} swapped for ${picked.name}');
+    showAppSnack(
+      context,
+      current == null ? '${picked.name} added' : '${current.name} swapped for ${picked.name}',
+      action: current == null
+          ? null
+          : SnackBarAction(
+              label: 'Undo',
+              textColor: AppColors.accent,
+              onPressed: () {
+                // The plan or the dish may be gone by the time Undo is tapped.
+                if (!mounted || state.plan?.id != planId || state.dishById(current.id!) == null) return;
+                tryAction(context, () => state.setMeal(day, current));
+              },
+            ),
+    );
   }
 
   String _weekTitle(DateTime weekStart) {
@@ -188,7 +204,20 @@ class _WeekScreenState extends State<WeekScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Expanded(child: Text(day.name, style: AppText.h2)),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  text: day.name,
+                  children: [
+                    if (DateUtils.isSameDay(day.date, DateTime.now()))
+                      TextSpan(
+                          text: ' today',
+                          style: AppText.h2.copyWith(color: AppColors.gray, fontWeight: FontWeight.w400)),
+                  ],
+                ),
+                style: AppText.h2,
+              ),
+            ),
             Text('${groupThousands(day.calories)} kcal · ${day.protein} g protein', style: AppText.caption),
           ],
         ),

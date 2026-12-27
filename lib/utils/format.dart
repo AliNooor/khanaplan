@@ -14,6 +14,9 @@ String formatRs(int value) => 'Rs ${groupThousands(value)}';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/// "3 Jan"
+String formatDay(DateTime date) => '${date.day} ${_months[date.month - 1]}';
+
 /// Monday 14 Dec -> "14–20 Dec", Monday 28 Dec -> "28 Dec–3 Jan"
 String formatWeek(DateTime monday) {
   final sunday = DateTime(monday.year, monday.month, monday.day + 6);
