@@ -1,7 +1,7 @@
 name: khanaplan
 description: "KhanaPlan - plans a week of healthy Pakistani home meals inside your grocery budget."
 publish_to: "none"
-version: 0.3.0+3
+version: 1.0.0+4
 
 environment:
   sdk: ^3.5.0
@@ -23,8 +23,6 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^5.0.0
   sqflite_common_ffi: ^2.4.8
-  integration_test:
-    sdk: flutter
 
 flutter:
   uses-material-design: true

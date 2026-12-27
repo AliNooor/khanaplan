@@ -14,6 +14,7 @@ class PillButton extends StatelessWidget {
     this.icon,
     this.variant = PillVariant.primary,
     this.expand = true,
+    this.busy = false,
   });
 
   final String label;
@@ -22,11 +23,19 @@ class PillButton extends StatelessWidget {
   final PillVariant variant;
   final bool expand;
 
+  /// Shows a small spinner and ignores taps while the app is working.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
     // Text color comes from the button's foregroundColor.
     final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
-    final iconWidget = icon == null ? null : Icon(icon, size: 20);
+    final onPressed = busy ? null : this.onPressed;
+    final iconWidget = busy
+        ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.5))
+        : icon == null
+            ? null
+            : Icon(icon, size: 20);
 
     final Widget button;
     if (variant == PillVariant.outline) {

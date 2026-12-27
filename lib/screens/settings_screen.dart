@@ -68,6 +68,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (picked != null) await _run(() => _state.setReminderTime(hour: picked.hour, minute: picked.minute));
   }
 
+  String _nextReminder(HomeSettings s) {
+    final next = nextReminder(DateTime.now(), weekday: s.reminderDay, hour: s.reminderHour, minute: s.reminderMinute);
+    return '${weekDayNames[next.weekday - 1]} ${formatDay(next)}, ${TimeOfDay.fromDateTime(next).format(context)}';
+  }
+
   Future<void> _toggleReminder(bool on) => _run(() => _state.setReminder(on: on));
 
   Future<void> _testNotification() => _run(_state.sendTestNotification);
@@ -193,6 +198,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   enabled: reminderOn,
                   onTap: _pickTime,
                 ),
+                if (reminderOn)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.sm),
+                    child: Text('Next reminder: ${_nextReminder(settings)}', style: AppText.caption),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
                   child: PillButton(
@@ -227,7 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'KhanaPlan 0.3 · Your data stays on this device',
+            'KhanaPlan 1.0 · Your data stays on this device',
             textAlign: TextAlign.center,
             style: AppText.caption,
           ),

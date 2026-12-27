@@ -222,7 +222,12 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            PillButton(label: 'Create my week', icon: LucideIcons.sparkles, onPressed: _busy ? null : _create),
+            PillButton(
+              label: _busy ? 'Making your week' : 'Create my week',
+              icon: LucideIcons.sparkles,
+              busy: _busy,
+              onPressed: _create,
+            ),
             const SizedBox(height: AppSpacing.sm),
             PillButton(label: 'Save details only', variant: PillVariant.outline, onPressed: _busy ? null : _saveOnly),
             const SizedBox(height: AppSpacing.sm),

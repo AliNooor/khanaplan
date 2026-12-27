@@ -37,6 +37,20 @@ List<ShoppingGroup> buildShoppingList(WeekPlan plan, int familySize, Set<String>
   ];
 }
 
+/// The items that are still to buy as plain text, to paste into WhatsApp.
+String shoppingListText(List<ShoppingGroup> groups) {
+  final lines = <String>['KhanaPlan shopping list'];
+  for (final group in groups) {
+    final left = group.items.where((i) => !i.bought);
+    if (left.isEmpty) continue;
+    lines
+      ..add('')
+      ..add(group.name)
+      ..addAll(left.map((i) => '- ${i.name}: ${i.quantity}'));
+  }
+  return lines.join('\n');
+}
+
 /// Average weight of one piece. These are sold by kg, not by number.
 const _pieceGrams = {'onion': 110.0, 'tomatoes': 100.0, 'tomato': 100.0, 'potatoes': 150.0, 'potato': 150.0};
 

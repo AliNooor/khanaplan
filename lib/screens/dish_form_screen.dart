@@ -41,6 +41,35 @@ class _DishFormScreenState extends State<DishFormScreen> {
 
   bool get _isEdit => widget.dish != null;
 
+  /// Everything the user can change, as one text. Different from the first
+  /// one means there are unsaved changes.
+  String get _content => [
+        _name.text, _price.text, _calories.text, _protein.text, _mealType, _vegetarian, //
+        for (final i in _ingredients) i.text,
+      ].join('\n');
+  late final String _firstContent;
+
+  @override
+  void initState() {
+    super.initState();
+    _firstContent = _content;
+  }
+
+  /// Back or X: asks first when something would be lost.
+  Future<void> _leave() async {
+    final navigator = Navigator.of(context);
+    if (_content != _firstContent) {
+      final leave = await showConfirmDialog(
+        context,
+        title: 'Leave without saving?',
+        message: _isEdit ? 'Your changes to this dish will be lost.' : 'This new dish will be lost.',
+        confirmLabel: 'Leave',
+      );
+      if (!leave || !mounted) return;
+    }
+    navigator.pop();
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -108,96 +137,103 @@ class _DishFormScreenState extends State<DishFormScreen> {
   Widget build(BuildContext context) {
     final noIngredients = _submitted && _ingredients.isEmpty;
 
-    return Scaffold(
-      appBar: KpTopBar(title: _isEdit ? 'Edit dish' : 'Add dish', close: true),
-      body: Form(
-        key: _formKey,
-        autovalidateMode: _submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.lg),
-          children: [
-            LabeledField(
-              label: 'Dish name',
-              controller: _name,
-              hint: 'Chana daal + roti',
-              validator: Validators.dishName,
-            ),
-            const SectionLabel('Meal type'),
-            SegmentedPills(
-              options: [for (final t in MealType.values) t.label],
-              selected: _mealType,
-              onChanged: (i) => setState(() => _mealType = i),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: LabeledField(
-                    label: 'Price (Rs)',
-                    controller: _price,
-                    hint: '60',
-                    numeric: true,
-                    validator: Validators.price,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        appBar: KpTopBar(title: _isEdit ? 'Edit dish' : 'Add dish', close: true),
+        body: Form(
+          key: _formKey,
+          autovalidateMode: _submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.lg),
+            children: [
+              LabeledField(
+                label: 'Dish name',
+                controller: _name,
+                hint: 'Chana daal + roti',
+                validator: Validators.dishName,
+              ),
+              const SectionLabel('Meal type'),
+              SegmentedPills(
+                options: [for (final t in MealType.values) t.label],
+                selected: _mealType,
+                onChanged: (i) => setState(() => _mealType = i),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: LabeledField(
+                      label: 'Price (Rs)',
+                      controller: _price,
+                      hint: '60',
+                      numeric: true,
+                      validator: Validators.price,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: LabeledField(
+                      label: 'Calories',
+                      controller: _calories,
+                      hint: '520',
+                      numeric: true,
+                      validator: Validators.calories,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: LabeledField(
+                      label: 'Protein (g)',
+                      controller: _protein,
+                      hint: '19',
+                      numeric: true,
+                      validator: Validators.protein,
+                    ),
+                  ),
+                ],
+              ),
+              const SectionLabel('Ingredients'),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final item in _ingredients)
+                    AppChip(label: item.text, onDelete: () => setState(() => _ingredients.remove(item))),
+                  AppChip(label: 'Add', icon: LucideIcons.plus, accent: true, onTap: _addIngredient),
+                ],
+              ),
+              if (noIngredients)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs, left: 4),
+                  child: Row(
+                    children: [
+                      const Icon(LucideIcons.alertCircle, size: 14, color: AppColors.danger),
+                      const SizedBox(width: 6),
+                      Text('Add at least 1 ingredient', style: AppText.caption.copyWith(color: AppColors.danger)),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: LabeledField(
-                    label: 'Calories',
-                    controller: _calories,
-                    hint: '520',
-                    numeric: true,
-                    validator: Validators.calories,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: LabeledField(
-                    label: 'Protein (g)',
-                    controller: _protein,
-                    hint: '19',
-                    numeric: true,
-                    validator: Validators.protein,
-                  ),
-                ),
-              ],
-            ),
-            const SectionLabel('Ingredients'),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                for (final item in _ingredients)
-                  AppChip(label: item.text, onDelete: () => setState(() => _ingredients.remove(item))),
-                AppChip(label: 'Add', icon: LucideIcons.plus, accent: true, onTap: _addIngredient),
-              ],
-            ),
-            if (noIngredients)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs, left: 4),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.sm, AppSpacing.xs),
                 child: Row(
                   children: [
-                    const Icon(LucideIcons.alertCircle, size: 14, color: AppColors.danger),
-                    const SizedBox(width: 6),
-                    Text('Add at least 1 ingredient', style: AppText.caption.copyWith(color: AppColors.danger)),
+                    const Icon(LucideIcons.leaf, size: 20, color: AppColors.primary),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text('Vegetarian', style: AppText.label)),
+                    Switch(value: _vegetarian, onChanged: (v) => setState(() => _vegetarian = v)),
                   ],
                 ),
               ),
-            const SizedBox(height: AppSpacing.md),
-            AppCard(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.sm, AppSpacing.xs),
-              child: Row(
-                children: [
-                  const Icon(LucideIcons.leaf, size: 20, color: AppColors.primary),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text('Vegetarian', style: AppText.label)),
-                  Switch(value: _vegetarian, onChanged: (v) => setState(() => _vegetarian = v)),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            PillButton(label: 'Save dish', icon: LucideIcons.check, onPressed: _saving ? null : _save),
-          ],
+              const SizedBox(height: AppSpacing.lg),
+              PillButton(
+                  label: _saving ? 'Saving' : 'Save dish', icon: LucideIcons.check, busy: _saving, onPressed: _save),
+            ],
+          ),
         ),
       ),
     );
