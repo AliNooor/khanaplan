@@ -315,7 +315,7 @@ def main():
     tap("^Shopping")
     tap("^Copy list")
     see("List copied")
-    tap("^Week")
+    tap(r"^Week\b")  # not "Weekly budget"
     for _ in range(4):
         if find("^Clear this plan", 2):
             break
@@ -339,7 +339,7 @@ def main():
     tap("^Delete all data")
     tap("^Delete all$")
     see("All data deleted")
-    tap("^Week")
+    tap(r"^Week\b")  # not "Weekly budget"
     see("No dishes saved")
     shot("17_no_dishes")
     tap("^Load sample dishes")
