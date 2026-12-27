@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KhanaPlan_Assignment4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4;
+    margin: 15mm 17mm 15mm 17mm;
+    @bottom-center { content: counter(page); font-family: Manrope, Arial, sans-serif; font-size: 9pt; color: #000; }
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Manrope, Arial, sans-serif; color: #000; font-size: 9.6pt; line-height: 1.42; margin: 0; }
+  h1 { font-size: 15pt; font-weight: 700; margin: 3.5mm 0 1.5mm; }
+  p { margin: 0 0 1.8mm; }
+  ul { margin: 0 0 1.8mm; padding-left: 6mm; }
+  li { margin-bottom: 0.5mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.7pt; margin: 1mm 0 2.5mm; }
+  th { text-align: left; background: #F2F2F2; font-weight: 700; }
+  th, td { padding: 1.1mm 1.8mm; border: 0.25mm solid #000; vertical-align: top; }
+  .page { padding-right: 0.5mm; }
+  tr, .shot { page-break-inside: avoid; }
+  h1 { page-break-after: avoid; }
+  .new { page-break-before: always; margin-top: 0; }
+  .head { text-align: center; margin-bottom: 3mm; }
+  .head .course { font-size: 10pt; }
+  .head .app { font-size: 21pt; font-weight: 700; margin: 2mm 0 0.5mm; }
+  .head .tag { font-size: 9.8pt; margin-bottom: 2mm; }
+  .head .line { font-size: 9.3pt; margin: 0.3mm 0; }
+  .fig { width: 100%; }
+  .caption { font-size: 8.6pt; font-style: italic; text-align: center; margin: 0.5mm 0 2mm; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 4mm; }
+  .shot img { width: 100%; border: 0.25mm solid #000; display: block; }
+  .shot .t { font-weight: 700; font-size: 8.4pt; margin-top: 1mm; }
+  .shot .d { font-size: 7.6pt; line-height: 1.3; }
+  .mono { font-family: "Liberation Mono", Consolas, monospace; font-size: 8.3pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .tight table { font-size: 8.4pt; }
+  .tight th, .tight td { padding: 0.7mm 1.8mm; }
+  .tight h1 { margin-top: 2.5mm; }
+  .tight p, .tight li { font-size: 9.2pt; }
+  .shots { margin-top: 2mm; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="head">
+    <div class="course">Mobile Application Development</div>
+    <div class="course">Assignment 4: Testing, Polish and Delivery</div>
+    <div class="app">KhanaPlan</div>
+    <div class="tag">A phone app that plans a week of healthy Pakistani home meals inside your grocery budget.</div>
+    <div class="line"><b>Group:</b> Solo &nbsp;&nbsp; <b>Member:</b> Ali Noor Awan (B24S0790CS044) &nbsp;&nbsp; <b>Date:</b> 27 December 2026</div>
+    <div class="line"><b>GitHub:</b> https://github.com/AliNooor/khanaplan</div>
+    <div class="line"><b>Release APK:</b> https://github.com/AliNooor/khanaplan/releases/tag/v1.0.0</div>
+  </div>
+
+  <h1>1. Final features</h1>
+  <p>This is version 1.0 of KhanaPlan. All Must and Should requirements from Assignment 1 are done.</p>
+  <table>
+    <tr><th style="width:15%">Requirement</th><th>Feature in the final app</th><th style="width:10%">Priority</th><th style="width:11%">Status</th></tr>
+    <tr><td>FR-01 to FR-04</td><td>Add, view, edit and delete dishes. Delete asks first.</td><td>Must</td><td>Done</td></tr>
+    <tr><td>FR-05</td><td>Search by name, filter by meal type, sort by price or protein</td><td>Must</td><td>Done</td></tr>
+    <tr><td>FR-06, FR-07</td><td>Weekly budget, family size, goal and foods to avoid. The planner picks 21 meals inside the budget, no dish more than 2 times.</td><td>Must</td><td>Done</td></tr>
+    <tr><td>FR-08</td><td>Weekly notification on the day and time the user picks. Settings now shows the date of the next one.</td><td>Must</td><td>Done</td></tr>
+    <tr><td>FR-09</td><td>Shopping list from the plan with ticks. New: copy the list to send it on WhatsApp.</td><td>Should</td><td>Done</td></tr>
+    <tr><td>FR-10</td><td>Swap one meal for another dish. New: Undo.</td><td>Should</td><td>Done</td></tr>
+    <tr><td>FR-11</td><td>Message with the lowest budget that works. New: a button that uses this budget.</td><td>Should</td><td>Done</td></tr>
+    <tr><td>FR-12</td><td>Back up dishes to the cloud</td><td>Could</td><td>Not done</td></tr>
+  </table>
+
+  <h1>2. Bugs and problems fixed</h1>
+  <table>
+    <tr><th style="width:44%">Problem in Assignment 3</th><th>Fix</th></tr>
+    <tr><td>After "Delete all data" the planner only said "Not enough dishes". I got stuck there myself.</td><td>The message now has a Load sample dishes button that also makes the week. The Week screen says "No dishes saved" with the same button.</td></tr>
+    <tr><td>A plan could not be removed without deleting everything.</td><td>New Clear this plan button. Dishes and settings stay.</td></tr>
+    <tr><td>Once on a slow emulator the app stayed on the loading circle.</td><td>I could not find the cause. The app now stops waiting after 30 seconds and shows a Try again button.</td></tr>
+    <tr><td>If the dish list could not be read, the screen stayed empty with no message.</td><td>The error is caught and a message is shown.</td></tr>
+    <tr><td>A plan from an old week, or with a food that was added to "Foods to avoid" later, looked normal.</td><td>The Week screen shows a short note about it.</td></tr>
+    <tr><td>The X button on the dish form threw away everything that was typed.</td><td>It asks "Leave without saving?" when something changed.</td></tr>
+  </table>
+
+  <h1 class="new">3. Error and empty states</h1>
+  <table>
+    <tr><th style="width:22%">Case</th><th>What the user sees</th></tr>
+    <tr><td>Empty lists</td><td>No plan, no dishes, no search result and no shopping list each have their own text and a button for the next step.</td></tr>
+    <tr><td>Invalid input</td><td>Red text under the field, for example "Must be more than 0". The same dish cannot be saved twice.</td></tr>
+    <tr><td>Permission denied</td><td>"Notifications are blocked", with what to do. The switch stays off and the rest of the app works.</td></tr>
+    <tr><td>No internet</td><td>KhanaPlan uses no API. All data and the font are on the phone, so it works the same in airplane mode.</td></tr>
+    <tr><td>Database problem</td><td>"Could not open your data" with Try again, or "Could not save. Please try again."</td></tr>
+  </table>
+
+  <h1>4. UX polish</h1>
+  <ul>
+    <li><b>Navigation:</b> empty screens and error messages have a button that goes to the right place.</li>
+    <li><b>Loading feedback:</b> text under the loading circle at the start, and a small circle in the button while a plan or dish is saved.</li>
+    <li><b>Consistency:</b> all notes use one new component, and the start screen has the same background color as the app, so it does not flash.</li>
+    <li><b>Look:</b> the app has its own icon now. Before, it was the default Flutter icon. The Week screen also marks today.</li>
+  </ul>
+
+  <h1>5. Testing</h1>
+  <p>There are <b>34 automatic tests</b> (13 logic, 10 database, 11 screens) and all pass. I also test the real release APK on Android 14 emulators (Pixel 7), which GitHub Actions starts after every push. The most important tests:</p>
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:29%">Test</th><th style="width:27%">Expected result</th><th>Actual result</th><th style="width:7%">Result</th></tr>
+    <tr><td>1</td><td>50 random plans (unit)</td><td>Total inside the budget, no dish more than 2 times, no food to avoid</td><td>All 50 plans kept the rules. Slowest plan of 10 timed runs: 10 ms</td><td>Pass</td></tr>
+    <tr><td>2</td><td>Close and open the database (unit)</td><td>Dishes, plan, settings and ticks are still there</td><td>Everything was the same</td><td>Pass</td></tr>
+    <tr><td>3</td><td>Budget of Rs 2,000 (screen)</td><td>Shows the lowest budget, one tap makes the plan</td><td>Showed the lowest budget, and the button made 21 meals inside it</td><td>Pass</td></tr>
+    <tr><td>4</td><td>Not enough dishes (screen)</td><td>Message with a button that loads the samples</td><td>30 sample dishes loaded, own dish kept, week made</td><td>Pass</td></tr>
+    <tr><td>5</td><td>Swap a meal, then Undo (screen)</td><td>The first dish comes back</td><td>First dish was back</td><td>Pass</td></tr>
+    <tr><td>6</td><td>Save an empty dish form (emulator)</td><td>Red messages, nothing is saved</td><td>Every empty field had a message, and nothing was saved</td><td>Pass</td></tr>
+    <tr><td>7</td><td>Add, search, edit, delete a dish (emulator)</td><td>Each change is saved and shown</td><td>Price changed from Rs 48 to Rs 52, dish gone after delete</td><td>Pass</td></tr>
+    <tr><td>8</td><td>Forced stop, then start in airplane mode (emulator)</td><td>Same plan, dishes and ticks with no internet</td><td>All data was there. Start took 1.6 s</td><td>Pass</td></tr>
+    <tr><td>9</td><td>Notification permission denied, then allowed (emulator)</td><td>Clear message, no crash. Works after it is allowed</td><td>Message shown, switch stayed off, worked after allowing</td><td>Pass</td></tr>
+    <tr><td>10</td><td>Weekly reminder on Sunday 7:00 PM, app closed (emulator)</td><td>Reminder appears and is not lost when the phone restarts</td><td>Still scheduled after a restart. Appeared at 7:02 PM, tapping it opened Make a plan</td><td>Pass</td></tr>
+    <tr><td>11</td><td>10 first starts on an empty phone (emulator)</td><td>App opens every time</td><td>Opened 10 of 10 times</td><td>Pass</td></tr>
+  </table>
+
+  <h1 class="new">6. Screenshots</h1>
+  <p>Version 1.0 on the Android 14 emulator.</p>
+  <div class="shots">
+    <div class="shot"><img src="../screenshots/a4_week.jpg"><div class="t">Week plan</div><div class="d">21 meals inside the budget, new Clear button.</div></div>
+    <div class="shot"><img src="../screenshots/a4_lowest_budget.jpg"><div class="t">Budget too low</div><div class="d">One tap uses the lowest budget.</div></div>
+    <div class="shot"><img src="../screenshots/a4_no_dishes.jpg"><div class="t">No dishes</div><div class="d">Button loads the samples.</div></div>
+    <div class="shot"><img src="../screenshots/a4_empty_shopping.jpg"><div class="t">No shopping list</div><div class="d">Goes to Make a plan.</div></div>
+    <div class="shot"><img src="../screenshots/a4_clear_plan.jpg"><div class="t">Clear plan</div><div class="d">Asks first, dishes stay.</div></div>
+    <div class="shot"><img src="../screenshots/a4_form_errors.jpg"><div class="t">Invalid input</div><div class="d">Red text under each field.</div></div>
+    <div class="shot"><img src="../screenshots/a4_unsaved.jpg"><div class="t">Unsaved dish</div><div class="d">Asks before it is lost.</div></div>
+    <div class="shot"><img src="../screenshots/a4_shopping.jpg"><div class="t">Shopping list</div><div class="d">Ticks and copy button.</div></div>
+    <div class="shot"><img src="../screenshots/a4_denied.jpg"><div class="t">Permission denied</div><div class="d">The app keeps working.</div></div>
+    <div class="shot"><img src="../screenshots/a4_detail.jpg"><div class="t">Dish detail</div><div class="d">Lauki chana after its price was edited.</div></div>
+    <div class="shot"><img src="../screenshots/a4_settings.jpg"><div class="t">Settings</div><div class="d">Shows the date of the next reminder.</div></div>
+    <div class="shot"><img src="../screenshots/a4_reminder.jpg"><div class="t">Weekly reminder</div><div class="d">The real one, app closed.</div></div>
+  </div>
+
+  <h1>7. Release build</h1>
+  <p>The release APK (version 1.0.0, about 60 MB) is built with <span class="mono">flutter build apk --release</span> and shared as a GitHub release (link on page 1). GitHub Actions installed this file on an Android 14 emulator, and the emulator tests above ran on it with no crash. For the reminder test the phone clock was set to a few minutes before 7:00 PM. The source and README are in the same repository, and the work was done in the branches fix/plan-and-error-states, feature/a4-polish, feature/a4-tests and docs/assignment4-report, all merged into main.</p>
+
+  <h1>8. Known issues</h1>
+  <ul>
+    <li>I tested on an emulator and in Chrome, not on a real phone yet.</li>
+    <li>Prices and calories of the sample dishes are estimates. The user can edit them.</li>
+    <li>Android can show the reminder a few minutes late to save battery. In a browser it only works while the app is open.</li>
+    <li>No cloud backup (FR-12, Could), so uninstalling the app deletes the data.</li>
+    <li>The APK is signed with a test key, so an older version may have to be uninstalled first.</li>
+  </ul>
+
+  <h1>9. Contribution table</h1>
+  <table>
+    <tr><th style="width:18%">Member</th><th style="width:17%">ID</th><th>Tasks done in Assignment 4</th><th style="width:9%">Share</th></tr>
+    <tr><td>Ali Noor Awan</td><td>B24S0790CS044</td><td>Bug fixes, error and empty states, UX polish, app icon, tests, release APK, README, report, demo video</td><td>100%</td></tr>
+  </table>
+
+  <h1>10. Tools used</h1>
+  <p><b>Tools:</b> Flutter 3.50 and Dart 3.14, sqflite (SQLite), provider, flutter_local_notifications, Git, GitHub, GitHub Actions and the Android 14 emulator. <b>AI tool:</b> Claude (Anthropic) helped with the code, tests and report text. The idea, requirements and design decisions are mine.</p>
+</section>
+</body>
+</html>
