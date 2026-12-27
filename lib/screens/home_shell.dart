@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
+import '../theme/app_theme.dart';
 import '../widgets/empty_state.dart';
 import 'dishes_screen.dart';
 import 'settings_screen.dart';
@@ -20,7 +21,20 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    if (state.loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (state.loading) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: AppSpacing.md),
+              Text('Opening your dishes', style: AppText.caption),
+            ],
+          ),
+        ),
+      );
+    }
     if (state.failed) {
       return Scaffold(
         body: EmptyState(

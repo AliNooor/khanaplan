@@ -95,19 +95,30 @@ void showAppSnack(BuildContext context, String message, {SnackBarAction? action}
 
 /// Runs a database action. If it fails the user sees a message instead of a
 /// crash. Returns true when it worked.
-Future<bool> tryAction(BuildContext context, Future<void> Function() action) async {
+Future<bool> tryAction(
+  BuildContext context,
+  Future<void> Function() action, {
+  String error = 'Could not save. Please try again.',
+}) async {
   try {
     await action();
     return true;
   } catch (e) {
     debugPrint('Action failed: $e');
-    if (context.mounted) showAppSnack(context, 'Could not save. Please try again.');
+    if (context.mounted) showAppSnack(context, error);
     return false;
   }
 }
 
-/// Explains a problem, with one OK button. Used when no plan is possible.
-Future<void> showInfoDialog(BuildContext context, {required String title, required String message}) => showDialog<void>(
+/// Explains a problem. With [actionLabel] there is also a button that solves
+/// it, and the result is true when the user taps that button.
+Future<bool> showInfoDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String? actionLabel,
+}) async =>
+    await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
@@ -116,14 +127,21 @@ Future<void> showInfoDialog(BuildContext context, {required String title, requir
         title: Text(title, style: AppText.h2),
         content: Text(message, style: AppText.body.copyWith(color: AppColors.gray)),
         actions: [
+          if (actionLabel != null)
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              style: TextButton.styleFrom(minimumSize: const Size(64, AppSizes.touch)),
+              child: const Text('OK'),
+            ),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(context).pop(actionLabel != null),
             style: FilledButton.styleFrom(
               minimumSize: const Size(64, AppSizes.touch),
               shape: const StadiumBorder(),
             ),
-            child: const Text('OK'),
+            child: Text(actionLabel ?? 'OK'),
           ),
         ],
       ),
-    );
+    ) ??
+    false;

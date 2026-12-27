@@ -14,6 +14,7 @@ import '../widgets/circle_icon_button.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/dish_tile.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/notice_card.dart';
 import '../widgets/pill_button.dart';
 
 /// Tab 1 and start screen: the saved plan, money used and the day's meals.
@@ -41,6 +42,35 @@ class _WeekScreenState extends State<WeekScreen> {
   }
 
   void _openMakePlan() => Navigator.of(context).pushNamed(AppRoutes.makePlan);
+
+  Future<void> _clearPlan() async {
+    final state = context.read<AppState>();
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Clear this plan?',
+      message: 'The week plan and its shopping list are removed. Your dishes and settings stay.',
+      confirmLabel: 'Clear plan',
+    );
+    if (!ok || !mounted) return;
+    if (await tryAction(context, state.clearPlan) && mounted) showAppSnack(context, 'Plan cleared');
+  }
+
+  /// Things in the saved plan that need the user's attention.
+  List<Widget> _notices(AppState state, WeekPlan plan) {
+    final empty = plan.days.length * MealType.values.length - plan.mealCount;
+    final avoided = state.avoidedMeals;
+    String meals(int count) => count == 1 ? '1 meal' : '$count meals';
+    return [
+      if (plan.isOver(DateTime.now()))
+        const NoticeCard('This week is over. Make a new plan for the coming days.')
+      else ...[
+        if (empty > 0)
+          NoticeCard('${meals(empty)} in this week ${empty == 1 ? 'is' : 'are'} empty. Tap to choose a dish.'),
+        if (avoided > 0)
+          NoticeCard('${meals(avoided)} ${avoided == 1 ? 'has' : 'have'} a food you avoid. Swap, or make a new plan.'),
+      ],
+    ];
+  }
 
   Future<void> _swapMeal(MealType type, Dish? current) async {
     final state = context.read<AppState>();
@@ -110,15 +140,24 @@ class _WeekScreenState extends State<WeekScreen> {
             ),
           ),
           Expanded(
-            child: plan == null
+            child: plan == null && state.dishes.isEmpty
                 ? EmptyState(
-                    icon: LucideIcons.calendarPlus,
-                    title: 'No plan yet',
-                    message: 'Set your budget and KhanaPlan picks 21 meals from your saved dishes.',
-                    actionLabel: 'Make a plan',
-                    onAction: _openMakePlan,
+                    icon: LucideIcons.utensils,
+                    title: 'No dishes saved',
+                    message:
+                        'A plan is made from your dishes. Load the 30 sample dishes, or add your own on the Dishes tab.',
+                    actionLabel: 'Load sample dishes',
+                    onAction: () => tryAction(context, state.loadSampleDishes),
                   )
-                : _buildPlan(state, plan),
+                : plan == null
+                    ? EmptyState(
+                        icon: LucideIcons.calendarPlus,
+                        title: 'No plan yet',
+                        message: 'Set your budget and KhanaPlan picks 21 meals from your saved dishes.',
+                        actionLabel: 'Make a plan',
+                        onAction: _openMakePlan,
+                      )
+                    : _buildPlan(state, plan),
           ),
         ],
       ),
@@ -138,6 +177,7 @@ class _WeekScreenState extends State<WeekScreen> {
           mealCount: plan.mealCount,
           averageCalories: plan.averageCalories,
         ),
+        for (final notice in _notices(state, plan)) ...[const SizedBox(height: AppSpacing.cardGap), notice],
         const SizedBox(height: AppSpacing.md),
         _DayChips(
           days: plan.days,
@@ -174,6 +214,13 @@ class _WeekScreenState extends State<WeekScreen> {
         ],
         const SizedBox(height: AppSpacing.sm),
         PillButton(label: 'Make new plan', icon: LucideIcons.sparkles, onPressed: _openMakePlan),
+        const SizedBox(height: AppSpacing.sm),
+        PillButton(
+          label: 'Clear this plan',
+          icon: LucideIcons.trash2,
+          variant: PillVariant.outline,
+          onPressed: _clearPlan,
+        ),
       ],
     );
   }

@@ -42,7 +42,9 @@ class AppState extends ChangeNotifier {
     failed = false;
     notifyListeners();
     try {
-      final db = await _openDatabase();
+      // The app must never wait forever: after 30 seconds the user gets a
+      // message with a Try again button.
+      final db = await _openDatabase().timeout(const Duration(seconds: 30));
       _dishRepo = DishRepository(db);
       _planRepo = PlanRepository(db);
       _settingsRepo = SettingsRepository(db);
@@ -84,10 +86,19 @@ class AppState extends ChangeNotifier {
     await _reload();
   }
 
+  /// Puts all sample dishes back with their first values.
   Future<void> loadSampleDishes() async {
     await _dishRepo.loadSamples(sampleDishes);
     await _reload();
   }
+
+  /// Brings back only the deleted sample dishes, so changed prices stay.
+  Future<void> addMissingSamples() async {
+    await _dishRepo.loadSamples(sampleDishes, onlyMissing: true);
+    await _reload();
+  }
+
+  Future<bool> hasMissingSamples() async => await _dishRepo.countSamples() < sampleDishes.length;
 
   // Home details and plan
 
@@ -108,6 +119,16 @@ class AppState extends ChangeNotifier {
     }
     return result;
   }
+
+  /// Removes the week and its shopping list. Dishes and settings stay.
+  Future<void> clearPlan() async {
+    await _planRepo.deleteAll();
+    await _reload();
+  }
+
+  /// Planned meals with a food the user added to "Foods to avoid" later.
+  int get avoidedMeals =>
+      plan == null ? 0 : plan!.days.expand((d) => d.dishes).where((d) => d.containsAny(settings.avoidFoods)).length;
 
   /// Whole week for the whole family, in rupees.
   int get planCost => (plan?.pricePerPerson ?? 0) * settings.familySize;

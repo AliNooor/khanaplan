@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../app_router.dart';
 import '../models/plan.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
@@ -24,10 +25,14 @@ class ShoppingScreen extends StatelessWidget {
 
     return SafeArea(
       child: all.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: LucideIcons.shoppingBasket,
               title: 'No shopping list yet',
-              message: 'Make a plan on the Week tab and your list appears here.',
+              message: state.plan == null
+                  ? 'Your list is made from your week plan. Make a plan first.'
+                  : 'Your plan has no meals. Choose dishes on the Week tab, or make a new plan.',
+              actionLabel: 'Make a plan',
+              onAction: () => Navigator.of(context).pushNamed(AppRoutes.makePlan),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 12, AppSpacing.screen, AppSpacing.lg),

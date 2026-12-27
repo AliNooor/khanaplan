@@ -86,24 +86,39 @@ class _MakePlanScreenState extends State<MakePlanScreen> {
         showAppSnack(context, 'New week planned: 21 meals inside your budget');
         Navigator.of(context).pop();
       case BudgetTooLow(:final lowestBudget):
-        await _showNoPlan(
-          'No plan fits ${formatRs(int.parse(_budget.text))}',
-          'The lowest budget that works for $_familySize with your dishes is ${formatRs(lowestBudget)}. '
+        final useLowest = await showInfoDialog(
+          context,
+          title: 'No plan fits ${formatRs(int.parse(_budget.text))}',
+          message: 'The lowest budget that works for $_familySize with your dishes is ${formatRs(lowestBudget)}. '
               'Raise the budget, or add cheaper dishes.',
+          actionLabel: 'Use ${formatRs(lowestBudget)}',
         );
+        if (!useLowest || !mounted) return;
+        _budget.text = '$lowestBudget';
+        await _create();
       case NotEnoughDishes(:final type, :final have, :final need):
         final meal = type.label.toLowerCase();
-        await _showNoPlan(
-          'Not enough $meal dishes',
-          'A full week needs at least $need $meal dishes you can eat, and you have $have. '
-              'Add more dishes, or remove a food to avoid.',
+        final state = context.read<AppState>();
+        final canLoad = await state.hasMissingSamples();
+        if (!mounted) return;
+        final solve = await showInfoDialog(
+          context,
+          title: 'Not enough $meal dishes',
+          message: 'A full week needs at least $need $meal dishes you can eat, and you have $have. '
+              '${canLoad ? 'Load the sample dishes, or add your own.' : 'Add more dishes, or remove a food to avoid.'}',
+          actionLabel: canLoad ? 'Load sample dishes' : 'Open My dishes',
         );
+        if (!solve || !mounted) return;
+        if (canLoad) {
+          if (await tryAction(context, state.addMissingSamples) && mounted) await _create();
+        } else {
+          state.tab.value = 1;
+          Navigator.of(context).pop();
+        }
       case null:
         break; // tryAction already showed a message
     }
   }
-
-  Future<void> _showNoPlan(String title, String message) => showInfoDialog(context, title: title, message: message);
 
   @override
   Widget build(BuildContext context) {
